@@ -3114,14 +3114,16 @@ async function startApp() {
                 buildUserTile({ label: 'Số điện thoại', val: rawPhone, emptyLabel: 'Chưa có SĐT', iconClass: 'fa-solid fa-phone', colorClass: 'is-phone', copyLabel: 'Số điện thoại' }),
                 buildUserTile({ label: 'Ngày sinh', val: dobDisplay, emptyLabel: 'Chưa có ngày sinh', iconClass: 'fa-solid fa-cake-candles', colorClass: 'is-dob' }),
                 buildUserTile({ label: 'Ngày nhận việc', val: hireFormatted, emptyLabel: 'Chưa có ngày nhận', iconClass: 'fa-solid fa-calendar-check', colorClass: 'is-hire' }),
-                buildUserTile({
-                    label: 'Ngày nghỉ việc',
-                    val: item.userDisabled ? resignFormatted : '',
-                    emptyLabel: item.userDisabled ? 'Chưa có ngày nghỉ' : 'Đang làm việc',
-                    iconClass: 'fa-solid fa-calendar-xmark',
-                    colorClass: 'is-resign',
-                    valueClass: 'is-resign-val'
-                })
+                item.userDisabled
+                    ? buildUserTile({
+                        label: 'Ngày nghỉ việc',
+                        val: resignFormatted,
+                        emptyLabel: 'Chưa có ngày nghỉ',
+                        iconClass: 'fa-solid fa-calendar-xmark',
+                        colorClass: 'is-resign',
+                        valueClass: 'is-resign-val'
+                    })
+                    : '<div class="user-info-tile is-empty-tile is-placeholder-tile" aria-hidden="true"></div>'
             ].join('');
 
             const onlineStatusHtml = item.userDisabled
