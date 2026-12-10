@@ -559,6 +559,7 @@ async function startApp() {
                     userDisabled: !!(db.user_disabled || db.userDisabled),
                     userHireDate: db.user_hire_date || db.userHireDate || '',
                     userResignationDate: db.user_resignation_date || db.userResignationDate || '',
+                    createdAt: db.created_at || db.createdAt || '',
                     updatedAt: db.updated_at || db.updatedAt || '',
                     history: Array.isArray(db.history) ? db.history : [],
                     purchasePrice: db.purchase_price || db.purchasePrice || (getDeviceExtras(db.dev_id || db.devId || db.user_id || db.userId || db.id).purchasePrice) || '',
@@ -1290,6 +1291,25 @@ async function startApp() {
         }
     });
     syncAccountStatusSections();
+    const LEGACY_ELEMENT_CHAT_CUTOFF_MS = new Date(2026, 11, 10, 23, 59, 59, 999).getTime();
+    function shouldShowLegacyChatFields(item = null) {
+        if (!item) {
+            return Date.now() <= LEGACY_ELEMENT_CHAT_CUTOFF_MS;
+        }
+        if ((item.userElement || '').trim() || (item.userKeyElement || '').trim() || item.userErgChat === 'installed') {
+            return true;
+        }
+        const createdTs = getItemCreatedTimestamp(item);
+        return !createdTs || createdTs <= LEGACY_ELEMENT_CHAT_CUTOFF_MS;
+    }
+    function syncLegacyChatFieldsVisibility(item = null) {
+        const show = shouldShowLegacyChatFields(item);
+        ['user-element-group', 'user-key-element-group', 'user-erg-chat-group'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = show ? '' : 'none';
+        });
+    }
+    syncLegacyChatFieldsVisibility(null);
     const tbodyThietBi = document.getElementById('tbody-thiet-bi');
     const searchThietBi = document.getElementById('search-thiet-bi');
     const btnCancelThietBi = document.getElementById('btn-cancel-thiet-bi');
@@ -3059,8 +3079,6 @@ async function startApp() {
 
             const rawEmail = (item.userEmail || '').trim();
             const rawPhone = String(item.userPhone || '').trim();
-            const rawElement = (item.userElement || '').trim();
-            const rawKey = String(item.userKeyElement || '').trim();
 
             const emailRowHtml = rawEmail
                 ? `
@@ -3104,57 +3122,6 @@ async function startApp() {
                     </div>
                 `;
 
-            const elementRowHtml = rawElement
-                ? `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-element" title="Element ID">E</span>
-                            <span class="user-meta-val">${escapeHtml(rawElement)}</span>
-                        </div>
-                        <button type="button" class="user-micro-btn btn-copy-user-field" data-copy-value="${escapeHtml(rawElement)}" data-copy-label="Element ID" title="Sao chép Element ID">
-                            <i class="fa-regular fa-copy"></i>
-                        </button>
-                    </div>
-                `
-                : `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-muted" title="Element ID">E</span>
-                            <span class="user-meta-val is-empty">Chưa có Element</span>
-                        </div>
-                    </div>
-                `;
-
-            const keyRowHtml = rawKey
-                ? (() => {
-                    const safeKey = escapeHtml(rawKey);
-                    const safeMaskedKey = escapeHtml(maskRecoveryKey(rawKey));
-                    return `
-                        <div class="user-meta-row is-key-row">
-                            <div class="user-meta-left">
-                                <span class="user-meta-icon is-key" title="Recovery Key Element"><i class="fa-solid fa-key"></i></span>
-                                <span class="user-meta-val is-key user-key-text" data-raw-key="${safeKey}" data-masked-key="${safeMaskedKey}" data-masked="false">${safeKey}</span>
-                            </div>
-                            <div class="user-meta-actions">
-                                <button type="button" class="user-micro-btn btn-toggle-key-mask" title="Ẩn / Hiện Key Element">
-                                    <i class="fa-regular fa-eye-slash"></i>
-                                </button>
-                                <button type="button" class="user-micro-btn btn-copy-user-field" data-copy-value="${safeKey}" data-copy-label="Key Element" title="Sao chép Key Element">
-                                    <i class="fa-regular fa-copy"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                })()
-                : `
-                    <div class="user-meta-row is-key-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-muted" title="Recovery Key Element"><i class="fa-solid fa-key"></i></span>
-                            <span class="user-meta-val is-empty">Chưa có Key Element</span>
-                        </div>
-                    </div>
-                `;
-
             let dobChipHtml = '';
             if (item.userBirthDate) {
                 const dobDisplay = /^\d{4}-\d{2}-\d{2}/.test(item.userBirthDate) ? formatDateDMY(item.userBirthDate) : item.userBirthDate;
@@ -3162,11 +3129,6 @@ async function startApp() {
             }
 
             const userTagPills = [];
-            userTagPills.push(
-                item.userErgChat === 'installed'
-                    ? `<span class="user-tag-pill is-success" title="Trạng thái cài đặt ERG Chat"><i class="fa-solid fa-comments"></i> ERG Chat: Đã cài</span>`
-                    : `<span class="user-tag-pill is-muted" title="Chưa cài đặt ERG Chat"><i class="fa-regular fa-comment-dots"></i> ERG Chat: Chưa cài</span>`
-            );
             if (item.userHireDate) {
                 const hireFormatted = formatDateDMY(item.userHireDate);
                 userTagPills.push(`<span class="user-tag-pill is-hire" title="Ngày nhận việc: ${escapeHtml(hireFormatted)}">${escapeHtml(hireFormatted)}</span>`);
@@ -3212,10 +3174,8 @@ async function startApp() {
                         <div class="user-meta-panel">
                             ${emailRowHtml}
                             ${phoneRowHtml}
-                            ${elementRowHtml}
-                            ${keyRowHtml}
                         </div>
-                        <div class="user-tags-row">${userTagPills.join('')}</div>
+                        ${userTagPills.length ? `<div class="user-tags-row">${userTagPills.join('')}</div>` : ''}
                     </div>
                 </td>
                 <td class="device-col-cell">
@@ -3495,25 +3455,6 @@ async function startApp() {
                 const value = this.getAttribute('data-copy-value') || '';
                 const label = this.getAttribute('data-copy-label') || 'Thông tin';
                 copyTextWithFeedback(value, label, this);
-            });
-        });
-
-        tbodyThietBi.querySelectorAll('.btn-toggle-key-mask').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const row = this.closest('.user-meta-row');
-                const keyEl = row ? row.querySelector('.user-key-text') : null;
-                if (!keyEl) return;
-                const nextMasked = keyEl.getAttribute('data-masked') !== 'true';
-                keyEl.textContent = nextMasked
-                    ? (keyEl.getAttribute('data-masked-key') || '••••••••')
-                    : (keyEl.getAttribute('data-raw-key') || '');
-                keyEl.setAttribute('data-masked', String(nextMasked));
-                this.title = nextMasked ? 'Hiện Key Element' : 'Ẩn Key Element';
-                const icon = this.querySelector('i');
-                if (icon) {
-                    icon.className = nextMasked ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
-                }
             });
         });
     }
@@ -4009,6 +3950,7 @@ async function startApp() {
         if (document.getElementById('user-element')) document.getElementById('user-element').value = item.userElement || '';
         if (document.getElementById('user-key-element')) document.getElementById('user-key-element').value = item.userKeyElement || '';
         if (document.getElementById('user-erg-chat')) document.getElementById('user-erg-chat').value = item.userErgChat || 'not_installed';
+        syncLegacyChatFieldsVisibility(item);
         if (document.getElementById('user-status-select')) document.getElementById('user-status-select').value = item.userDisabled ? 'disabled' : 'active';
         if (hireDateInput) hireDateInput.value = item.userHireDate ? formatDateDMY(item.userHireDate) : '';
         if (resignationDateInput) resignationDateInput.value = item.userResignationDate ? formatDateDMY(item.userResignationDate) : '';
@@ -4201,6 +4143,7 @@ async function startApp() {
         if (resignationDateInput) resignationDateInput.value = '';
         if (hireDateInput) hireDateInput.value = '';
         syncAccountStatusSections();
+        syncLegacyChatFieldsVisibility(null);
         const devAllocYes = document.getElementById('dev-alloc-yes');
         if (devAllocYes) {
             devAllocYes.checked = true;
