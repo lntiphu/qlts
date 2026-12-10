@@ -1291,10 +1291,10 @@ async function startApp() {
         }
     });
     syncAccountStatusSections();
-    const LEGACY_ELEMENT_CHAT_CUTOFF_MS = new Date(2026, 11, 10, 23, 59, 59, 999).getTime();
+    const LEGACY_ELEMENT_CHAT_CUTOFF_MS = new Date(2026, 11, 10, 11, 38, 0, 0).getTime();
     function shouldShowLegacyChatFields(item = null) {
         if (!item) {
-            return Date.now() <= LEGACY_ELEMENT_CHAT_CUTOFF_MS;
+            return false;
         }
         if ((item.userElement || '').trim() || (item.userKeyElement || '').trim() || item.userErgChat === 'installed') {
             return true;
@@ -3071,72 +3071,58 @@ async function startApp() {
             const troubleshootPairs = formatTroubleshootForDisplay(displayItem.devIssueDesc, displayItem.devIssueFix);
 
             const safeUserName = escapeHtml((item.userName || '').trim() || 'Chưa rõ tên');
-            const safeUserId = escapeHtml((item.userId || '').trim());
-            const safeUserTitle = escapeHtml((item.userTitle || '').trim());
+            const rawUserId = (item.userId || '').trim();
+            const safeUserId = escapeHtml(rawUserId);
+            const rawUserTitle = (item.userTitle || '').trim();
             const rawUserDept = (item.userDept || '').trim();
-            const safeUserDept = escapeHtml(rawUserDept || 'Không có phòng ban');
             const initials = escapeHtml(getUserInitials(item.userName));
 
             const rawEmail = (item.userEmail || '').trim();
             const rawPhone = String(item.userPhone || '').trim();
+            const rawBirthDate = (item.userBirthDate || '').trim();
+            const dobDisplay = rawBirthDate
+                ? (/^\d{4}-\d{2}-\d{2}/.test(rawBirthDate) ? formatDateDMY(rawBirthDate) : rawBirthDate)
+                : '';
+            const hireFormatted = item.userHireDate ? formatDateDMY(item.userHireDate) : '';
+            const resignFormatted = item.userResignationDate ? formatDateDMY(item.userResignationDate) : '';
 
-            const emailRowHtml = rawEmail
-                ? `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-email" title="Email"><i class="fa-regular fa-envelope"></i></span>
-                            <span class="user-meta-val">${escapeHtml(rawEmail)}</span>
+            const buildUserTile = ({ label, val, emptyLabel, iconClass, colorClass, isWide = false, copyLabel = '', valueClass = '' }) => {
+                const text = String(val || '').trim();
+                const hasVal = text !== '';
+                const safeText = escapeHtml(text);
+                const copyBtnHtml = hasVal && copyLabel
+                    ? `<button type="button" class="user-micro-btn btn-copy-user-field" data-copy-value="${safeText}" data-copy-label="${escapeHtml(copyLabel)}" title="Sao chép ${escapeHtml(copyLabel)}"><i class="fa-regular fa-copy"></i></button>`
+                    : '';
+                return `
+                    <div class="user-info-tile${isWide ? ' is-wide' : ''}${hasVal ? '' : ' is-empty-tile'}" title="${escapeHtml(label)}: ${hasVal ? safeText : escapeHtml(emptyLabel)}">
+                        <span class="user-tile-icon ${hasVal ? colorClass : 'is-muted'}" aria-hidden="true">
+                            <i class="${iconClass}"></i>
+                        </span>
+                        <div class="user-tile-text">
+                            <span class="user-tile-label">${escapeHtml(label)}</span>
+                            <span class="user-tile-val${hasVal ? (valueClass ? ' ' + valueClass : '') : ' is-empty'}">${hasVal ? safeText : escapeHtml(emptyLabel)}</span>
                         </div>
-                        <button type="button" class="user-micro-btn btn-copy-user-field" data-copy-value="${escapeHtml(rawEmail)}" data-copy-label="Email" title="Sao chép Email">
-                            <i class="fa-regular fa-copy"></i>
-                        </button>
-                    </div>
-                `
-                : `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-muted" title="Email"><i class="fa-regular fa-envelope"></i></span>
-                            <span class="user-meta-val is-empty">Chưa có Email</span>
-                        </div>
-                    </div>
-                `;
-
-            const phoneRowHtml = rawPhone
-                ? `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-phone" title="Số điện thoại"><i class="fa-solid fa-phone"></i></span>
-                            <span class="user-meta-val">${escapeHtml(rawPhone)}</span>
-                        </div>
-                        <button type="button" class="user-micro-btn btn-copy-user-field" data-copy-value="${escapeHtml(rawPhone)}" data-copy-label="Số điện thoại" title="Sao chép SĐT">
-                            <i class="fa-regular fa-copy"></i>
-                        </button>
-                    </div>
-                `
-                : `
-                    <div class="user-meta-row">
-                        <div class="user-meta-left">
-                            <span class="user-meta-icon is-muted" title="Số điện thoại"><i class="fa-solid fa-phone"></i></span>
-                            <span class="user-meta-val is-empty">Chưa có SĐT</span>
-                        </div>
+                        ${copyBtnHtml}
                     </div>
                 `;
+            };
 
-            let dobChipHtml = '';
-            if (item.userBirthDate) {
-                const dobDisplay = /^\d{4}-\d{2}-\d{2}/.test(item.userBirthDate) ? formatDateDMY(item.userBirthDate) : item.userBirthDate;
-                dobChipHtml = `<span class="user-dob-chip" title="Ngày sinh: ${escapeHtml(dobDisplay)}"><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> ${escapeHtml(dobDisplay)}</span>`;
-            }
-
-            const userTagPills = [];
-            if (item.userHireDate) {
-                const hireFormatted = formatDateDMY(item.userHireDate);
-                userTagPills.push(`<span class="user-tag-pill is-hire" title="Ngày nhận việc: ${escapeHtml(hireFormatted)}">${escapeHtml(hireFormatted)}</span>`);
-            }
-            if (item.userDisabled && item.userResignationDate) {
-                const resignFormatted = formatDateDMY(item.userResignationDate);
-                userTagPills.push(`<span class="user-tag-pill is-danger" title="Ngày nghỉ việc: ${escapeHtml(resignFormatted)}">${escapeHtml(resignFormatted)}</span>`);
-            }
+            const userInfoTilesHtml = [
+                buildUserTile({ label: 'Chức vụ', val: rawUserTitle, emptyLabel: 'Chưa có chức vụ', iconClass: 'fa-solid fa-user-tie', colorClass: 'is-title' }),
+                buildUserTile({ label: 'Phòng ban', val: rawUserDept, emptyLabel: 'Chưa có phòng ban', iconClass: 'fa-solid fa-building', colorClass: 'is-dept' }),
+                buildUserTile({ label: 'Email', val: rawEmail, emptyLabel: 'Chưa có Email', iconClass: 'fa-regular fa-envelope', colorClass: 'is-email', isWide: true, copyLabel: 'Email' }),
+                buildUserTile({ label: 'Số điện thoại', val: rawPhone, emptyLabel: 'Chưa có SĐT', iconClass: 'fa-solid fa-phone', colorClass: 'is-phone', copyLabel: 'Số điện thoại' }),
+                buildUserTile({ label: 'Ngày sinh', val: dobDisplay, emptyLabel: 'Chưa có ngày sinh', iconClass: 'fa-solid fa-cake-candles', colorClass: 'is-dob' }),
+                buildUserTile({ label: 'Ngày nhận việc', val: hireFormatted, emptyLabel: 'Chưa có ngày nhận', iconClass: 'fa-solid fa-calendar-check', colorClass: 'is-hire' }),
+                buildUserTile({
+                    label: 'Ngày nghỉ việc',
+                    val: item.userDisabled ? resignFormatted : '',
+                    emptyLabel: item.userDisabled ? 'Chưa có ngày nghỉ' : 'Đang làm việc',
+                    iconClass: 'fa-solid fa-calendar-xmark',
+                    colorClass: 'is-resign',
+                    valueClass: 'is-resign-val'
+                })
+            ].join('');
 
             const onlineStatusHtml = item.userDisabled
                 ? `<span class="user-status-pill is-offline btn-toggle-user-status" data-index="${originalIndex}" title="Tài khoản đã vô hiệu hóa (Bấm để kích hoạt lại Online)"><span class="user-status-dot"></span> Offline</span>`
@@ -3152,30 +3138,18 @@ async function startApp() {
                                     <span>${safeUserName}</span>
                                     <i class="fa-regular fa-pen-to-square user-edit-hint" aria-hidden="true"></i>
                                 </span>
-                                ${(safeUserId || dobChipHtml) ? `<div class="user-head-meta">${safeUserId ? `<span class="user-id-chip">${safeUserId}</span>` : ''}${dobChipHtml}</div>` : ''}
+                                <div class="user-head-meta">
+                                    <span class="user-id-chip${safeUserId ? '' : ' is-empty'}">${safeUserId || 'Chưa có ID'}</span>
+                                </div>
                             </div>
                             <div class="user-head-status">
                                 ${onlineStatusHtml}
                                 ${statusBadgeHtml}
                             </div>
                         </div>
-                        <div class="user-role-bar">
-                            ${safeUserTitle ? `
-                                <span class="user-role-chip is-title" title="Chức vụ: ${safeUserTitle}">
-                                    <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
-                                    <span>${safeUserTitle}</span>
-                                </span>
-                            ` : ''}
-                            <span class="user-role-chip ${rawUserDept ? 'is-dept' : 'is-dept-empty'}" title="Phòng ban: ${safeUserDept}">
-                                <i class="fa-solid fa-building" aria-hidden="true"></i>
-                                <span>${safeUserDept}</span>
-                            </span>
+                        <div class="user-info-tiles">
+                            ${userInfoTilesHtml}
                         </div>
-                        <div class="user-meta-panel">
-                            ${emailRowHtml}
-                            ${phoneRowHtml}
-                        </div>
-                        ${userTagPills.length ? `<div class="user-tags-row">${userTagPills.join('')}</div>` : ''}
                     </div>
                 </td>
                 <td class="device-col-cell">
