@@ -4550,6 +4550,7 @@ body.light-theme .dept-bar-track {
 .user-tile-icon.is-title  { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; }
 .user-tile-icon.is-dept   { background: rgba(6, 182, 212, 0.15);   color: #22d3ee; }
 .user-tile-icon.is-email  { background: rgba(56, 189, 248, 0.15);  color: #38bdf8; }
+.user-tile-icon.is-empcode { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
 .user-tile-icon.is-phone  { background: rgba(34, 197, 94, 0.15);   color: #4ade80; }
 .user-tile-icon.is-dob    { background: rgba(168, 85, 247, 0.15);  color: #c084fc; }
 .user-tile-icon.is-hire   { background: rgba(165, 206, 58, 0.16);  color: #a3e635; }
@@ -4926,6 +4927,7 @@ body.light-theme .user-info-tile.is-empty-tile {
 body.light-theme .user-tile-icon.is-title  { background: #eef2ff; color: #4f46e5; }
 body.light-theme .user-tile-icon.is-dept   { background: rgba(6, 182, 212, 0.12); color: #0891b2; }
 body.light-theme .user-tile-icon.is-email  { background: rgba(2, 132, 199, 0.1);  color: #0284c7; }
+body.light-theme .user-tile-icon.is-empcode { background: rgba(217, 119, 6, 0.12); color: #d97706; }
 body.light-theme .user-tile-icon.is-phone  { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
 body.light-theme .user-tile-icon.is-dob    { background: rgba(147, 51, 234, 0.1); color: #7e22ce; }
 body.light-theme .user-tile-icon.is-hire   { background: rgba(101, 163, 13, 0.12); color: #4d7c0f; }
