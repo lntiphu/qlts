@@ -3148,8 +3148,8 @@ async function startApp() {
                                 <div class="user-head-meta">
                                     <span class="user-id-chip${safeUserId ? '' : ' is-empty'}">${safeUserId || 'Chưa có ID'}</span>
                                     ${safeEmployeeCode
-                                        ? `<button type="button" class="user-empcode-chip btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><i class="fa-solid fa-id-badge" aria-hidden="true"></i><span class="empcode-prefix">MSNV</span><span class="empcode-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy empcode-copy-ico" aria-hidden="true"></i></button>`
-                                        : `<span class="user-empcode-chip is-empty" title="Chưa cập nhật Mã số NV"><i class="fa-solid fa-id-badge" aria-hidden="true"></i><span>Chưa có MSNV</span></span>`
+                                        ? `<button type="button" class="user-empcode-chip btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><span class="empcode-prefix">MSNV</span><span class="empcode-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy empcode-copy-ico" aria-hidden="true"></i></button>`
+                                        : `<span class="user-empcode-chip is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
                                     }
                                 </div>
                             </div>
