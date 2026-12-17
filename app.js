@@ -3115,8 +3115,7 @@ async function startApp() {
             const userInfoTilesHtml = [
                 buildUserTile({ label: 'Chức vụ', val: rawUserTitle, emptyLabel: 'Chưa có chức vụ', iconClass: 'fa-solid fa-user-tie', colorClass: 'is-title' }),
                 buildUserTile({ label: 'Phòng ban', val: rawUserDept, emptyLabel: 'Chưa có phòng ban', iconClass: 'fa-solid fa-building', colorClass: 'is-dept' }),
-                buildUserTile({ label: 'Email', val: rawEmail, emptyLabel: 'Chưa có Email', iconClass: 'fa-regular fa-envelope', colorClass: 'is-email', copyLabel: 'Email' }),
-                buildUserTile({ label: 'Mã số NV', val: rawEmployeeCode, emptyLabel: 'Chưa có MSNV', iconClass: 'fa-solid fa-id-badge', colorClass: 'is-empcode', copyLabel: 'Mã số NV' }),
+                buildUserTile({ label: 'Email', val: rawEmail, emptyLabel: 'Chưa có Email', iconClass: 'fa-regular fa-envelope', colorClass: 'is-email', isWide: true, copyLabel: 'Email' }),
                 buildUserTile({ label: 'Số điện thoại', val: rawPhone, emptyLabel: 'Chưa có SĐT', iconClass: 'fa-solid fa-phone', colorClass: 'is-phone', copyLabel: 'Số điện thoại' }),
                 buildUserTile({ label: 'Ngày sinh', val: dobDisplay, emptyLabel: 'Chưa có ngày sinh', iconClass: 'fa-solid fa-cake-candles', colorClass: 'is-dob' }),
                 buildUserTile({ label: 'Ngày nhận việc', val: hireFormatted, emptyLabel: 'Chưa có ngày nhận', iconClass: 'fa-solid fa-calendar-check', colorClass: 'is-hire' }),
@@ -3148,6 +3147,10 @@ async function startApp() {
                                 </span>
                                 <div class="user-head-meta">
                                     <span class="user-id-chip${safeUserId ? '' : ' is-empty'}">${safeUserId || 'Chưa có ID'}</span>
+                                    ${safeEmployeeCode
+                                        ? `<button type="button" class="user-empcode-chip btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><i class="fa-solid fa-id-badge" aria-hidden="true"></i><span class="empcode-prefix">MSNV</span><span class="empcode-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy empcode-copy-ico" aria-hidden="true"></i></button>`
+                                        : `<span class="user-empcode-chip is-empty" title="Chưa cập nhật Mã số NV"><i class="fa-solid fa-id-badge" aria-hidden="true"></i><span>Chưa có MSNV</span></span>`
+                                    }
                                 </div>
                             </div>
                             <div class="user-head-status">

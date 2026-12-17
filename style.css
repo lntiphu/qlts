@@ -4361,15 +4361,74 @@ body.light-theme .dept-bar-track {
 .user-empcode-chip {
     display: inline-flex;
     align-items: center;
-    padding: 1.5px 7px;
+    gap: 5px;
+    padding: 1.5px 8px;
     border-radius: 5px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    color: #34d399;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.1));
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    color: #fcd34d;
     font-size: 11px;
     font-weight: 700;
     line-height: 1.3;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
     user-select: text;
+}
+
+.user-empcode-chip:hover:not(.is-empty) {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(217, 119, 6, 0.18));
+    border-color: rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.18);
+    transform: translateY(-0.5px);
+}
+
+.user-empcode-chip i.fa-id-badge {
+    font-size: 10px;
+    color: #f59e0b;
+    opacity: 0.95;
+}
+
+.user-empcode-chip .empcode-prefix {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: rgba(253, 224, 71, 0.72);
+    padding-right: 4px;
+    border-right: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.user-empcode-chip .empcode-val {
+    color: #fef3c7;
+    font-weight: 700;
+}
+
+.user-empcode-chip .empcode-copy-ico {
+    font-size: 10px;
+    opacity: 0.55;
+    margin-left: 1px;
+    transition: opacity 0.16s ease;
+}
+
+.user-empcode-chip:hover .empcode-copy-ico {
+    opacity: 1;
+}
+
+.user-empcode-chip.is-empty {
+    background: rgba(148, 163, 184, 0.07);
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #64748b;
+    font-weight: 500;
+    font-style: italic;
+    cursor: default;
+}
+
+.user-empcode-chip.is-empty i.fa-id-badge {
+    color: #64748b;
+    opacity: 0.65;
 }
 
 .user-dob-chip {
@@ -4850,9 +4909,37 @@ body.light-theme .user-id-chip {
 }
 
 body.light-theme .user-empcode-chip {
-    background: rgba(5, 150, 105, 0.1);
-    border-color: rgba(5, 150, 105, 0.25);
-    color: #047857;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(251, 191, 36, 0.1));
+    border-color: rgba(217, 119, 6, 0.32);
+    color: #b45309;
+}
+
+body.light-theme .user-empcode-chip:hover:not(.is-empty) {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.16));
+    border-color: rgba(217, 119, 6, 0.55);
+}
+
+body.light-theme .user-empcode-chip i.fa-id-badge {
+    color: #d97706;
+}
+
+body.light-theme .user-empcode-chip .empcode-prefix {
+    color: rgba(180, 83, 9, 0.72);
+    border-right-color: rgba(217, 119, 6, 0.28);
+}
+
+body.light-theme .user-empcode-chip .empcode-val {
+    color: #92400e;
+}
+
+body.light-theme .user-empcode-chip.is-empty {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+}
+
+body.light-theme .user-empcode-chip.is-empty i.fa-id-badge {
+    color: #94a3b8;
 }
 
 body.light-theme .user-dob-chip {
