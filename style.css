@@ -4358,6 +4358,20 @@ body.light-theme .dept-bar-track {
     font-style: italic;
 }
 
+.user-empcode-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 7px;
+    border-radius: 5px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    user-select: text;
+}
+
 .user-dob-chip {
     display: inline-flex;
     align-items: center;
@@ -4832,6 +4846,12 @@ body.light-theme .user-id-chip {
     background: rgba(2, 132, 199, 0.1);
     border-color: rgba(2, 132, 199, 0.25);
     color: #0284c7;
+}
+
+body.light-theme .user-empcode-chip {
+    background: rgba(5, 150, 105, 0.1);
+    border-color: rgba(5, 150, 105, 0.25);
+    color: #047857;
 }
 
 body.light-theme .user-dob-chip {

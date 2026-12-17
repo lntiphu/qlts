@@ -513,6 +513,7 @@ async function startApp() {
                 return {
                     id: db.id,
                     userId: db.user_id || db.userId || '',
+                    userEmployeeCode: db.user_employee_code || db.userEmployeeCode || '',
                     userName: db.user_name || db.userName || '',
                     userTitle: db.user_title || db.userTitle || '',
                     userDept: db.user_dept || db.userDept || '',
@@ -588,6 +589,7 @@ async function startApp() {
                 }
                 return {
                     user_id: js.userId,
+                    user_employee_code: js.userEmployeeCode || null,
                     user_name: js.userName,
                     user_title: js.userTitle,
                     user_dept: js.userDept,
@@ -2718,6 +2720,7 @@ async function startApp() {
             const troubleshootSearch = parseTroubleshootList(item.devIssueDesc).join(' ') + ' ' + parseTroubleshootList(item.devIssueFix).join(' ');
             const itemText = `
                 ${item.userId || ''} 
+                ${item.userEmployeeCode || ''} 
                 ${item.userName || ''} 
                 ${item.devId || ''} 
                 ${item.userDept || ''}
@@ -3073,6 +3076,8 @@ async function startApp() {
             const safeUserName = escapeHtml((item.userName || '').trim() || 'Chưa rõ tên');
             const rawUserId = (item.userId || '').trim();
             const safeUserId = escapeHtml(rawUserId);
+            const rawEmployeeCode = (item.userEmployeeCode || '').trim();
+            const safeEmployeeCode = escapeHtml(rawEmployeeCode);
             const rawUserTitle = (item.userTitle || '').trim();
             const rawUserDept = (item.userDept || '').trim();
             const initials = escapeHtml(getUserInitials(item.userName));
@@ -3142,6 +3147,7 @@ async function startApp() {
                                 </span>
                                 <div class="user-head-meta">
                                     <span class="user-id-chip${safeUserId ? '' : ' is-empty'}">${safeUserId || 'Chưa có ID'}</span>
+                                    ${safeEmployeeCode ? `<span class="user-empcode-chip" title="Mã số nhân viên: ${safeEmployeeCode}">MSNV: ${safeEmployeeCode}</span>` : ''}
                                 </div>
                             </div>
                             <div class="user-head-status">
@@ -3577,6 +3583,7 @@ async function startApp() {
             userHireDate: hireDateISO,
             userResignationDate: resignationDateISO,
             userId: userIdInput.value.trim(),
+            userEmployeeCode: document.getElementById('user-employee-code')?.value.trim() || '',
             userName: document.getElementById('user-name').value.trim(),
             userTitle: document.getElementById('user-title').value.trim(),
             userDept: document.getElementById('user-dept').value.trim(),
@@ -3754,6 +3761,7 @@ async function startApp() {
             // 2. Kiểm tra thông tin nhân sự cơ bản
             const userFields = {
                 userId: "ID Nhân viên",
+                userEmployeeCode: "Mã số NV",
                 userName: "Họ và Tên",
                 userTitle: "Chức danh",
                 userDept: "Phòng ban",
@@ -3912,6 +3920,7 @@ async function startApp() {
             editDeviceCount.value = String(Math.max(1, Math.min(5, Number(item.deviceCount || getAssignedDevices(item).length || 1))));
             renderSecondDeviceForm(getAssignedDevices(item).slice(1));
         }
+        if (document.getElementById('user-employee-code')) document.getElementById('user-employee-code').value = item.userEmployeeCode || '';
         document.getElementById('user-name').value = item.userName || '';
         document.getElementById('user-title').value = item.userTitle;
         document.getElementById('user-dept').value = item.userDept;
@@ -10706,8 +10715,8 @@ async function startApp() {
             const zip = new JSZip();
 
             // 1. Assets
-            const assetsHeaders = ["Phòng ban", "Họ và tên", "Chức vụ", "Email", "Số điện thoại", "Element", "Key Element", "ERG chat", "Model máy", "Cấu hình RAM", "Số khe RAM", "Ổ cứng", "Tên màn hình", "Serial màn hình", "Serial thiết bị", "Bàn phím", "Chuột", "Dây cáp", "Key Windows", "Key Office", "Key PDF", "Ghi chú", "Ứng dụng"];
-            const assetsKeys = ["userDept", "userName", "userTitle", "userEmail", "userPhone", "userElement", "userKeyElement", "userErgChat", "devMain", "devRam", "devRamSlots", "devSsd", "devMonitor", "devMonitorSn", "devSn", "devKeyboard", "devMouse", "devCables", "keyWin", "keyOffice", "keyPdf", "devNotes", "devApps"];
+            const assetsHeaders = ["Mã số NV", "Phòng ban", "Họ và tên", "Chức vụ", "Email", "Số điện thoại", "Element", "Key Element", "ERG chat", "Model máy", "Cấu hình RAM", "Số khe RAM", "Ổ cứng", "Tên màn hình", "Serial màn hình", "Serial thiết bị", "Bàn phím", "Chuột", "Dây cáp", "Key Windows", "Key Office", "Key PDF", "Ghi chú", "Ứng dụng"];
+            const assetsKeys = ["userEmployeeCode", "userDept", "userName", "userTitle", "userEmail", "userPhone", "userElement", "userKeyElement", "userErgChat", "devMain", "devRam", "devRamSlots", "devSsd", "devMonitor", "devMonitorSn", "devSn", "devKeyboard", "devMouse", "devCables", "keyWin", "keyOffice", "keyPdf", "devNotes", "devApps"];
             zip.file("1_Danh_sach_cap_phat.csv", convertToCSV(thietBiList, assetsHeaders, assetsKeys));
 
             // 2. Companies
@@ -12409,6 +12418,7 @@ async function startApp() {
     function showUserCardModal(item = null) {
         currentExportItem = item;
         let userId = '';
+        let userEmployeeCode = '';
         let userName = '';
         let userTitle = '';
         let userDept = '';
@@ -12417,6 +12427,7 @@ async function startApp() {
 
         if (item) {
             userId = (item.userId || '').trim();
+            userEmployeeCode = (item.userEmployeeCode || '').trim() || '—';
             userName = (item.userName || '').trim();
             userTitle = item.userTitle || 'Chưa cập nhật chức danh';
             userDept = item.userDept || 'Chưa cập nhật phòng ban';
@@ -12424,6 +12435,7 @@ async function startApp() {
             userPhone = item.userPhone || '—';
         } else {
             userId = (document.getElementById('user-id') ? document.getElementById('user-id').value.trim() : '');
+            userEmployeeCode = (document.getElementById('user-employee-code') ? document.getElementById('user-employee-code').value.trim() : '') || '—';
             userName = (document.getElementById('user-name') ? document.getElementById('user-name').value.trim() : '');
             userTitle = (document.getElementById('user-title') ? document.getElementById('user-title').value.trim() : '') || 'Chưa cập nhật chức danh';
             userDept = (document.getElementById('user-dept') ? document.getElementById('user-dept').value.trim() : '') || 'Chưa cập nhật phòng ban';
@@ -12439,6 +12451,7 @@ async function startApp() {
         currentExportUserId = userId || 'user';
 
         if (document.getElementById('preview-user-id')) document.getElementById('preview-user-id').innerText = userId;
+        if (document.getElementById('preview-user-employee-code')) document.getElementById('preview-user-employee-code').innerText = userEmployeeCode;
         if (document.getElementById('preview-user-name')) document.getElementById('preview-user-name').innerText = userName || '—';
         if (document.getElementById('preview-user-title')) document.getElementById('preview-user-title').innerText = userTitle;
         if (document.getElementById('preview-user-dept')) document.getElementById('preview-user-dept').innerText = userDept;
