@@ -4226,20 +4226,20 @@ body.light-theme .dept-bar-track {
 .user-card-head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-height: 46px;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
     border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
 }
 
 .user-avatar-chip {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     background: linear-gradient(135deg, rgba(165, 206, 58, 0.22) 0%, rgba(30, 43, 143, 0.42) 100%);
     border: 1px solid rgba(165, 206, 58, 0.4);
     color: #a3e635;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.4px;
     display: inline-flex;
@@ -4262,7 +4262,7 @@ body.light-theme .dept-bar-track {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
 }
 
 .user-name-link {
@@ -4273,7 +4273,8 @@ body.light-theme .dept-bar-track {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    line-height: 1.25;
+    height: 20px;
+    line-height: 20px;
     max-width: 100%;
     transition: color 0.15s ease;
 }
@@ -4307,12 +4308,15 @@ body.light-theme .dept-bar-track {
 .user-recent-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 10px;
+    height: 22px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    font-size: 10.5px;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1;
     white-space: nowrap;
 }
 
@@ -4331,21 +4335,24 @@ body.light-theme .dept-bar-track {
 .user-head-meta {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
 .user-id-chip {
     display: inline-flex;
     align-items: center;
-    padding: 1.5px 7px;
-    border-radius: 5px;
+    justify-content: center;
+    height: 22px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 6px;
     background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.28);
     color: #38bdf8;
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1;
     user-select: text;
 }
 
@@ -4361,15 +4368,19 @@ body.light-theme .dept-bar-track {
 .user-empcode-chip {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 1.5px 8px;
-    border-radius: 5px;
+    height: 22px;
+    padding: 0 8px;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 6px;
     background: rgba(129, 140, 248, 0.11);
     border: 1px solid rgba(129, 140, 248, 0.26);
     color: #c7d2fe;
     font-size: 11px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1;
     letter-spacing: 0.2px;
     cursor: pointer;
     transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
@@ -4385,15 +4396,17 @@ body.light-theme .dept-bar-track {
 
 .user-empcode-chip .empcode-prefix {
     font-size: 9.5px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.35px;
     color: rgba(165, 180, 252, 0.72);
+    line-height: 1;
 }
 
 .user-empcode-chip .empcode-val {
     color: #e0e7ff;
     font-weight: 700;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
@@ -4500,17 +4513,21 @@ body.light-theme .dept-bar-track {
     flex-direction: column;
     align-items: flex-end;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
 }
 
 .user-status-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
+    height: 20px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    font-size: 10.5px;
     font-weight: 700;
+    line-height: 1;
     cursor: pointer;
     white-space: nowrap;
     transition: transform 0.15s ease, filter 0.15s ease;
