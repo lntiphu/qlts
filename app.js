@@ -517,6 +517,7 @@ async function startApp() {
                     userName: db.user_name || db.userName || '',
                     userTitle: db.user_title || db.userTitle || '',
                     userDept: db.user_dept || db.userDept || '',
+                    userCompany: db.user_company || db.userCompany || '',
                     userEmail: db.user_email || db.userEmail || '',
                     userPhone: db.user_phone || db.userPhone || '',
                     userBirthDate: db.user_birth_date || db.userBirthDate || '',
@@ -593,6 +594,7 @@ async function startApp() {
                     user_name: js.userName,
                     user_title: js.userTitle,
                     user_dept: js.userDept,
+                    user_company: js.userCompany || null,
                     user_email: js.userEmail,
                     user_phone: js.userPhone,
                     user_birth_date: js.userBirthDate || null,
@@ -1509,6 +1511,7 @@ async function startApp() {
     function initCustomAutocompletes() {
         const targetIds = [
             'user-dept',
+            'user-company',
             'dev-type',
             'dev-ram',
             'dev-main',
@@ -1566,9 +1569,16 @@ async function startApp() {
                     defaults[fieldId].forEach(val => uniqueSet.add(val));
                 }
 
+                if (fieldId === 'user-company' && Array.isArray(congTyList)) {
+                    congTyList.forEach(c => {
+                        if (c && c.name && c.name.trim() !== '') uniqueSet.add(c.name.trim());
+                    });
+                }
+
                 thietBiList.forEach(item => {
                     let val = '';
                     if (fieldId === 'user-dept') val = item.userDept;
+                    else if (fieldId === 'user-company') val = item.userCompany;
                     else if (fieldId === 'dev-type') val = item.devType;
                     else if (fieldId === 'dev-ram') val = item.devRam;
                     else if (fieldId === 'dev-main') val = item.devMain;
@@ -2724,6 +2734,7 @@ async function startApp() {
                 ${item.userName || ''} 
                 ${item.devId || ''} 
                 ${item.userDept || ''}
+                ${item.userCompany || ''}
                 ${item.userEmail || ''}
                 ${item.userPhone || ''}
                 ${item.userElement || ''}
@@ -3080,6 +3091,7 @@ async function startApp() {
             const safeEmployeeCode = escapeHtml(rawEmployeeCode);
             const rawUserTitle = (item.userTitle || '').trim();
             const rawUserDept = (item.userDept || '').trim();
+            const rawUserCompany = (item.userCompany || '').trim();
             const initials = escapeHtml(getUserInitials(item.userName));
 
             const rawEmail = (item.userEmail || '').trim();
@@ -3115,6 +3127,7 @@ async function startApp() {
             const userInfoTilesHtml = [
                 buildUserTile({ label: 'Chức vụ', val: rawUserTitle, emptyLabel: 'Chưa có chức vụ', iconClass: 'fa-solid fa-user-tie', colorClass: 'is-title' }),
                 buildUserTile({ label: 'Phòng ban', val: rawUserDept, emptyLabel: 'Chưa có phòng ban', iconClass: 'fa-solid fa-building', colorClass: 'is-dept' }),
+                buildUserTile({ label: 'Công ty', val: rawUserCompany, emptyLabel: 'Chưa có công ty', iconClass: 'fa-solid fa-city', colorClass: 'is-company', isWide: true }),
                 buildUserTile({ label: 'Email', val: rawEmail, emptyLabel: 'Chưa có Email', iconClass: 'fa-regular fa-envelope', colorClass: 'is-email', isWide: true, copyLabel: 'Email' }),
                 buildUserTile({ label: 'Số điện thoại', val: rawPhone, emptyLabel: 'Chưa có SĐT', iconClass: 'fa-solid fa-phone', colorClass: 'is-phone', copyLabel: 'Số điện thoại' }),
                 buildUserTile({ label: 'Ngày sinh', val: dobDisplay, emptyLabel: 'Chưa có ngày sinh', iconClass: 'fa-solid fa-cake-candles', colorClass: 'is-dob' }),
@@ -3590,6 +3603,7 @@ async function startApp() {
             userName: document.getElementById('user-name').value.trim(),
             userTitle: document.getElementById('user-title').value.trim(),
             userDept: document.getElementById('user-dept').value.trim(),
+            userCompany: document.getElementById('user-company')?.value.trim() || '',
             userEmail: document.getElementById('user-email').value.trim(),
             userPhone: document.getElementById('user-phone').value.trim(),
             userBirthDate: birthDate,
@@ -3768,6 +3782,7 @@ async function startApp() {
                 userName: "Họ và Tên",
                 userTitle: "Chức danh",
                 userDept: "Phòng ban",
+                userCompany: "Công ty",
                 userEmail: "Email",
                 userPhone: "Số điện thoại",
                 userElement: "Element",
@@ -3927,6 +3942,7 @@ async function startApp() {
         document.getElementById('user-name').value = item.userName || '';
         document.getElementById('user-title').value = item.userTitle;
         document.getElementById('user-dept').value = item.userDept;
+        if (document.getElementById('user-company')) document.getElementById('user-company').value = item.userCompany || '';
         document.getElementById('user-email').value = item.userEmail || '';
         document.getElementById('user-phone').value = item.userPhone || '';
         document.getElementById('user-birth-date').value = item.userBirthDate || '';
@@ -10718,8 +10734,8 @@ async function startApp() {
             const zip = new JSZip();
 
             // 1. Assets
-            const assetsHeaders = ["Mã số NV", "Phòng ban", "Họ và tên", "Chức vụ", "Email", "Số điện thoại", "Element", "Key Element", "ERG chat", "Model máy", "Cấu hình RAM", "Số khe RAM", "Ổ cứng", "Tên màn hình", "Serial màn hình", "Serial thiết bị", "Bàn phím", "Chuột", "Dây cáp", "Key Windows", "Key Office", "Key PDF", "Ghi chú", "Ứng dụng"];
-            const assetsKeys = ["userEmployeeCode", "userDept", "userName", "userTitle", "userEmail", "userPhone", "userElement", "userKeyElement", "userErgChat", "devMain", "devRam", "devRamSlots", "devSsd", "devMonitor", "devMonitorSn", "devSn", "devKeyboard", "devMouse", "devCables", "keyWin", "keyOffice", "keyPdf", "devNotes", "devApps"];
+            const assetsHeaders = ["Mã số NV", "Phòng ban", "Công ty", "Họ và tên", "Chức vụ", "Email", "Số điện thoại", "Element", "Key Element", "ERG chat", "Model máy", "Cấu hình RAM", "Số khe RAM", "Ổ cứng", "Tên màn hình", "Serial màn hình", "Serial thiết bị", "Bàn phím", "Chuột", "Dây cáp", "Key Windows", "Key Office", "Key PDF", "Ghi chú", "Ứng dụng"];
+            const assetsKeys = ["userEmployeeCode", "userDept", "userCompany", "userName", "userTitle", "userEmail", "userPhone", "userElement", "userKeyElement", "userErgChat", "devMain", "devRam", "devRamSlots", "devSsd", "devMonitor", "devMonitorSn", "devSn", "devKeyboard", "devMouse", "devCables", "keyWin", "keyOffice", "keyPdf", "devNotes", "devApps"];
             zip.file("1_Danh_sach_cap_phat.csv", convertToCSV(thietBiList, assetsHeaders, assetsKeys));
 
             // 2. Companies
@@ -10790,6 +10806,7 @@ async function startApp() {
     const headerToKeyMap = {
         // Assets (Thiết bị)
         "Phòng ban": "userDept",
+        "Công ty": "userCompany",
         "Họ và tên": "userName",
         "Chức vụ": "userTitle",
         "Model máy": "devMain",
@@ -12425,6 +12442,7 @@ async function startApp() {
         let userName = '';
         let userTitle = '';
         let userDept = '';
+        let userCompany = '';
         let userEmail = '';
         let userPhone = '';
 
@@ -12434,6 +12452,7 @@ async function startApp() {
             userName = (item.userName || '').trim();
             userTitle = item.userTitle || 'Chưa cập nhật chức danh';
             userDept = item.userDept || 'Chưa cập nhật phòng ban';
+            userCompany = (item.userCompany || '').trim() || '—';
             userEmail = item.userEmail || '—';
             userPhone = item.userPhone || '—';
         } else {
@@ -12442,6 +12461,7 @@ async function startApp() {
             userName = (document.getElementById('user-name') ? document.getElementById('user-name').value.trim() : '');
             userTitle = (document.getElementById('user-title') ? document.getElementById('user-title').value.trim() : '') || 'Chưa cập nhật chức danh';
             userDept = (document.getElementById('user-dept') ? document.getElementById('user-dept').value.trim() : '') || 'Chưa cập nhật phòng ban';
+            userCompany = (document.getElementById('user-company') ? document.getElementById('user-company').value.trim() : '') || '—';
             userEmail = (document.getElementById('user-email') ? document.getElementById('user-email').value.trim() : '') || '—';
             userPhone = (document.getElementById('user-phone') ? document.getElementById('user-phone').value.trim() : '') || '—';
 
@@ -12458,6 +12478,7 @@ async function startApp() {
         if (document.getElementById('preview-user-name')) document.getElementById('preview-user-name').innerText = userName || '—';
         if (document.getElementById('preview-user-title')) document.getElementById('preview-user-title').innerText = userTitle;
         if (document.getElementById('preview-user-dept')) document.getElementById('preview-user-dept').innerText = userDept;
+        if (document.getElementById('preview-user-company')) document.getElementById('preview-user-company').innerText = userCompany;
         if (document.getElementById('preview-user-email')) document.getElementById('preview-user-email').innerText = userEmail;
         if (document.getElementById('preview-user-phone')) document.getElementById('preview-user-phone').innerText = userPhone;
 
