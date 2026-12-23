@@ -4081,6 +4081,136 @@ body.light-theme .rbac-role-card.active-role-viewer {
     font-style: italic;
 }
 
+/* Company -> Department Tree View */
+.dept-tree-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dept-tree-company {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(37, 51, 141, 0.14) 100%);
+    border: 1px solid rgba(45, 212, 191, 0.28);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+}
+
+.dept-tree-company:hover {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.16) 0%, rgba(37, 51, 141, 0.22) 100%);
+    border-color: rgba(45, 212, 191, 0.5);
+    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+}
+
+.dept-tree-company.is-unassigned {
+    background: rgba(148, 163, 184, 0.05);
+    border: 1px dashed rgba(148, 163, 184, 0.24);
+}
+
+.dept-tree-company.is-unassigned:hover {
+    background: rgba(148, 163, 184, 0.09);
+    border-color: rgba(148, 163, 184, 0.4);
+}
+
+.dept-tree-toggle {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #2dd4bf;
+    background: rgba(20, 184, 166, 0.14);
+    flex-shrink: 0;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.dept-tree-group.is-collapsed .dept-tree-toggle {
+    transform: rotate(-90deg);
+}
+
+.dept-tree-company.is-unassigned .dept-tree-toggle {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.dept-tree-company-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(20, 184, 166, 0.16);
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    color: #5eead4;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+}
+
+.dept-tree-company-badge.is-unassigned {
+    background: rgba(148, 163, 184, 0.1);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #94a3b8;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.dept-tree-company-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.dept-tree-dept-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.dept-tree-children {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-left: 16px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(45, 212, 191, 0.24);
+}
+
+.dept-tree-group.is-collapsed .dept-tree-children {
+    display: none;
+}
+
+.dept-tree-child {
+    position: relative;
+}
+
+.dept-tree-child::before {
+    content: '';
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    width: 14px;
+    height: 2px;
+    background: rgba(45, 212, 191, 0.24);
+    transform: translateY(-50%);
+}
+
 /* Light Theme Support for Department Distribution Card */
 body.light-theme .dept-dist-icon-box {
     background: linear-gradient(135deg, rgba(165, 206, 58, 0.15) 0%, rgba(30, 43, 143, 0.1) 100%);
@@ -4126,6 +4256,47 @@ body.light-theme .dept-dist-item:hover {
     background: #f1f5f9;
     border-color: rgba(101, 163, 13, 0.5);
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .dept-tree-company {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(37, 51, 141, 0.06) 100%);
+    border-color: rgba(13, 148, 136, 0.3);
+}
+
+body.light-theme .dept-tree-company:hover {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.13) 0%, rgba(37, 51, 141, 0.1) 100%);
+    border-color: rgba(13, 148, 136, 0.5);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .dept-tree-company.is-unassigned {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+body.light-theme .dept-tree-toggle {
+    color: #0f766e;
+    background: rgba(13, 148, 136, 0.12);
+}
+
+body.light-theme .dept-tree-company-badge {
+    background: rgba(13, 148, 136, 0.12);
+    border-color: rgba(13, 148, 136, 0.3);
+    color: #0f766e;
+}
+
+body.light-theme .dept-tree-company-badge.is-unassigned {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+body.light-theme .dept-tree-children {
+    border-left-color: rgba(13, 148, 136, 0.28);
+}
+
+body.light-theme .dept-tree-child::before {
+    background: rgba(13, 148, 136, 0.28);
 }
 
 body.light-theme .dept-rank-badge {
@@ -4434,6 +4605,39 @@ body.light-theme .dept-bar-track {
     font-weight: 500;
     font-style: italic;
     cursor: default;
+}
+
+.user-company-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: rgba(20, 184, 166, 0.14);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+    color: #2dd4bf;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.25px;
+    user-select: text;
+}
+
+.user-company-chip i {
+    font-size: 9.5px;
+    opacity: 0.85;
+}
+
+.user-company-chip.is-empty {
+    background: rgba(148, 163, 184, 0.06);
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.2);
+    color: #64748b;
+    font-weight: 500;
+    font-style: italic;
 }
 
 .user-dob-chip {
@@ -4943,6 +5147,18 @@ body.light-theme .user-empcode-chip .empcode-copy-ico {
 }
 
 body.light-theme .user-empcode-chip.is-empty {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #94a3b8;
+}
+
+body.light-theme .user-company-chip {
+    background: rgba(13, 148, 136, 0.1);
+    border-color: rgba(13, 148, 136, 0.28);
+    color: #0f766e;
+}
+
+body.light-theme .user-company-chip.is-empty {
     background: rgba(148, 163, 184, 0.08);
     border-color: rgba(148, 163, 184, 0.28);
     color: #94a3b8;

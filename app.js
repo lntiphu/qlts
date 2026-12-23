@@ -1571,7 +1571,7 @@ async function startApp() {
 
                 if (fieldId === 'user-company' && Array.isArray(congTyList)) {
                     congTyList.forEach(c => {
-                        if (c && c.name && c.name.trim() !== '') uniqueSet.add(c.name.trim());
+                        if (c && c.code && c.code.trim() !== '') uniqueSet.add(c.code.trim());
                     });
                 }
 
@@ -1612,10 +1612,25 @@ async function startApp() {
                 activeIndex = -1;
             }
 
+            function getCompanyNameByCode(code) {
+                if (!code || !Array.isArray(congTyList)) return '';
+                const norm = String(code).trim().toLowerCase();
+                const found = congTyList.find(c => c && String(c.code || '').trim().toLowerCase() === norm);
+                return found ? String(found.name || '').trim() : '';
+            }
+
             function showDropdown(query = '') {
                 closeAllDropdowns();
                 const allValues = getUniqueValuesFor(id);
-                const filtered = allValues.filter(val => val.toLowerCase().includes(query.toLowerCase()));
+                const q = query.toLowerCase();
+                const filtered = allValues.filter(val => {
+                    if (val.toLowerCase().includes(q)) return true;
+                    if (id === 'user-company') {
+                        const cname = getCompanyNameByCode(val);
+                        if (cname && cname.toLowerCase().includes(q)) return true;
+                    }
+                    return false;
+                });
                 
                 if (filtered.length === 0) return;
 
@@ -1641,7 +1656,14 @@ async function startApp() {
                 filtered.forEach((val, idx) => {
                     const item = document.createElement('div');
                     item.className = 'autocomplete-suggestion-item';
-                    item.innerText = val;
+                    if (id === 'user-company') {
+                        const cname = getCompanyNameByCode(val);
+                        item.innerHTML = cname
+                            ? `<strong style="color:#2dd4bf;">${escapeHtml(val)}</strong> <span style="color:#94a3b8; font-size:11.5px; margin-left:4px;">— ${escapeHtml(cname)}</span>`
+                            : `<strong style="color:#2dd4bf;">${escapeHtml(val)}</strong>`;
+                    } else {
+                        item.innerText = val;
+                    }
                     
                     // Thiết lập CSS inline cho từng dòng gợi ý
                     item.style.padding = '10px 14px';
@@ -1681,7 +1703,7 @@ async function startApp() {
             }
 
             input.addEventListener('focus', () => {
-                if (input.value.trim() === '') {
+                if (id === 'user-company' || input.value.trim() === '') {
                     showDropdown('');
                 }
             });
@@ -2215,102 +2237,238 @@ async function startApp() {
             });
         }
 
-        // 2. Department User Distribution Breakdown
+        // 2. Company -> Department User Distribution Tree Breakdown
         const elDeptList = document.getElementById('dash-dept-list');
         const elDeptCount = document.getElementById('dash-dept-count');
 
         if (elDeptList) {
             elDeptList.innerHTML = '';
-            const deptStats = {};
+            const UNASSIGNED_COMPANY = 'Chưa phân công ty';
+            const UNASSIGNED_DEPT = 'Chưa phân phòng ban';
+            const companyTree = {};
+            const allDeptKeys = new Set();
+
             thietBiList.forEach(item => {
-                const dept = (item.userDept || '').trim() || 'Chưa phân phòng ban';
-                if (!deptStats[dept]) {
-                    deptStats[dept] = { total: 0, active: 0, disabled: 0 };
+                const company = (item.userCompany || '').trim() || UNASSIGNED_COMPANY;
+                const dept = (item.userDept || '').trim() || UNASSIGNED_DEPT;
+                allDeptKeys.add(`${company}::${dept}`);
+
+                if (!companyTree[company]) {
+                    companyTree[company] = { total: 0, active: 0, disabled: 0, depts: {} };
                 }
-                deptStats[dept].total++;
+                companyTree[company].total++;
                 if (item.userDisabled) {
-                    deptStats[dept].disabled++;
+                    companyTree[company].disabled++;
                 } else {
-                    deptStats[dept].active++;
+                    companyTree[company].active++;
+                }
+
+                if (!companyTree[company].depts[dept]) {
+                    companyTree[company].depts[dept] = { total: 0, active: 0, disabled: 0 };
+                }
+                companyTree[company].depts[dept].total++;
+                if (item.userDisabled) {
+                    companyTree[company].depts[dept].disabled++;
+                } else {
+                    companyTree[company].depts[dept].active++;
                 }
             });
 
-            const sortedDepts = Object.keys(deptStats).sort((a, b) => deptStats[b].total - deptStats[a].total);
-            if (elDeptCount) elDeptCount.innerText = `${sortedDepts.length} phòng ban`;
+            const sortedCompanies = Object.keys(companyTree).sort((a, b) => {
+                if (a === UNASSIGNED_COMPANY && b !== UNASSIGNED_COMPANY) return 1;
+                if (b === UNASSIGNED_COMPANY && a !== UNASSIGNED_COMPANY) return -1;
+                if (companyTree[b].total !== companyTree[a].total) {
+                    return companyTree[b].total - companyTree[a].total;
+                }
+                return a.localeCompare(b, 'vi', { sensitivity: 'base' });
+            });
 
-            if (sortedDepts.length === 0) {
+            const assignedCompanyCount = sortedCompanies.filter(c => c !== UNASSIGNED_COMPANY).length;
+            if (elDeptCount) {
+                elDeptCount.innerText = assignedCompanyCount > 0
+                    ? `${assignedCompanyCount} công ty • ${allDeptKeys.size} phòng ban`
+                    : `${allDeptKeys.size} phòng ban`;
+            }
+
+            if (sortedCompanies.length === 0) {
                 elDeptList.innerHTML = `
                     <div class="dept-dist-empty">
                         <i class="fa-regular fa-folder-open"></i>
-                        <span>Chưa có dữ liệu phòng ban</span>
+                        <span>Chưa có dữ liệu công ty &amp; phòng ban</span>
                     </div>
                 `;
             } else {
-                sortedDepts.forEach((dept, idx) => {
-                    const stats = deptStats[dept];
-                    const count = stats.total;
-                    const activeCount = stats.active;
-                    const disabledCount = stats.disabled;
-                    const activePct = count > 0 ? Math.round((activeCount / count) * 100) : 0;
-                    const disabledPct = count > 0 ? (100 - activePct) : 0;
+                const applyTreeFilter = ({ company = '', dept = '', status = '' }) => {
+                    switchToTab('tab-cap-phat-list');
+                    const filterDept = document.getElementById('filter-dept-thietbi');
+                    const filterStatus = document.getElementById('filter-status-thietbi');
+                    const searchInput = document.getElementById('search-thietbi');
+                    const companyQuery = (company && company !== UNASSIGNED_COMPANY) ? company : '';
 
-                    const rankClass = idx < 3 ? ` rank-${idx + 1}` : '';
-                    const rankLabel = String(idx + 1).padStart(2, '0');
-                    const safeDept = escapeHtml(dept);
+                    if (filterDept) {
+                        filterDept.value = (dept && dept !== UNASSIGNED_DEPT) ? dept : '';
+                    }
+                    if (filterStatus) {
+                        filterStatus.value = status || '';
+                    }
+                    if (searchInput) {
+                        searchInput.value = companyQuery;
+                    }
+                    currentPageThietBi = 1;
+                    renderThietBi(companyQuery);
+                };
 
-                    const div = document.createElement('div');
-                    div.className = 'dept-dist-item';
-                    div.title = `${dept}: ${count} nhân sự — Đang hoạt động: ${activeCount} (${activePct}%) | Đã nghỉ việc: ${disabledCount} (${disabledPct}%)`;
+                sortedCompanies.forEach((company) => {
+                    const cStats = companyTree[company];
+                    const isUnassignedComp = company === UNASSIGNED_COMPANY;
+                    const cCount = cStats.total;
+                    const cActive = cStats.active;
+                    const cDisabled = cStats.disabled;
+                    const cActivePct = cCount > 0 ? Math.round((cActive / cCount) * 100) : 0;
+                    const cDisabledPct = cCount > 0 ? (100 - cActivePct) : 0;
 
-                    div.onclick = (e) => {
-                        const statusTarget = e.target.closest('[data-status-filter]');
-                        switchToTab('tab-cap-phat-list');
-                        const filterDept = document.getElementById('filter-dept-thietbi');
-                        const filterStatus = document.getElementById('filter-status-thietbi');
-                        if (filterDept) {
-                            filterDept.value = dept === 'Chưa phân phòng ban' ? '' : dept;
+                    const matchedComp = !isUnassignedComp && Array.isArray(congTyList)
+                        ? congTyList.find(c => c && String(c.code || '').trim().toLowerCase() === company.toLowerCase())
+                        : null;
+                    const compFullName = matchedComp && matchedComp.name ? String(matchedComp.name).trim() : '';
+
+                    const sortedDepts = Object.keys(cStats.depts).sort((a, b) => {
+                        if (a === UNASSIGNED_DEPT && b !== UNASSIGNED_DEPT) return 1;
+                        if (b === UNASSIGNED_DEPT && a !== UNASSIGNED_DEPT) return -1;
+                        if (cStats.depts[b].total !== cStats.depts[a].total) {
+                            return cStats.depts[b].total - cStats.depts[a].total;
                         }
-                        if (filterStatus) {
-                            filterStatus.value = statusTarget ? statusTarget.getAttribute('data-status-filter') : '';
-                        }
-                        currentPageThietBi = 1;
-                        renderThietBi();
-                    };
+                        return a.localeCompare(b, 'vi', { sensitivity: 'base' });
+                    });
 
-                    const activeSegHtml = activeCount > 0
-                        ? `<div class="dept-bar-seg is-active" style="flex: ${activeCount} 1 0%;" title="Đang hoạt động: ${activeCount} (${activePct}%)"></div>`
+                    const groupEl = document.createElement('div');
+                    groupEl.className = 'dept-tree-group';
+
+                    const companyRow = document.createElement('div');
+                    companyRow.className = `dept-tree-company${isUnassignedComp ? ' is-unassigned' : ''}`;
+                    companyRow.title = `${company}${compFullName ? ` (${compFullName})` : ''}: ${cCount} nhân sự — Đang hoạt động: ${cActive} (${cActivePct}%) | Đã nghỉ việc: ${cDisabled} (${cDisabledPct}%)`;
+
+                    const cActiveSegHtml = cActive > 0
+                        ? `<div class="dept-bar-seg is-active" style="flex: ${cActive} 1 0%;" title="Đang hoạt động: ${cActive} (${cActivePct}%)"></div>`
                         : '';
-                    const disabledSegHtml = disabledCount > 0
-                        ? `<div class="dept-bar-seg is-disabled" style="flex: ${disabledCount} 1 0%;" title="Đã nghỉ việc: ${disabledCount} (${disabledPct}%)"></div>`
+                    const cDisabledSegHtml = cDisabled > 0
+                        ? `<div class="dept-bar-seg is-disabled" style="flex: ${cDisabled} 1 0%;" title="Đã nghỉ việc: ${cDisabled} (${cDisabledPct}%)"></div>`
                         : '';
 
-                    div.innerHTML = `
+                    companyRow.innerHTML = `
                         <div class="dept-dist-row-top">
                             <div class="dept-dist-name-wrap">
-                                <span class="dept-rank-badge${rankClass}">${rankLabel}</span>
-                                <span class="dept-dist-name">${safeDept}</span>
+                                <span class="dept-tree-toggle" aria-hidden="true">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </span>
+                                <span class="dept-tree-company-badge${isUnassignedComp ? ' is-unassigned' : ''}">
+                                    <i class="fa-solid ${isUnassignedComp ? 'fa-circle-question' : 'fa-city'}" aria-hidden="true"></i>
+                                    <span>${escapeHtml(company)}</span>
+                                </span>
+                                ${compFullName ? `<span class="dept-tree-company-sub" title="${escapeHtml(compFullName)}">${escapeHtml(compFullName)}</span>` : ''}
+                                <span class="dept-tree-dept-tag">${sortedDepts.length} PB</span>
                             </div>
                             <div class="dept-dist-metrics">
-                                <span data-status-filter="active" class="dept-stat-pill ${activeCount > 0 ? 'is-active' : 'is-empty'}" title="Đang hoạt động: ${activeCount} nhân sự (${activePct}%) - Click để lọc">
-                                    <span class="dept-dot ${activeCount > 0 ? 'is-active' : 'is-muted'}"></span>
-                                    <span>${activeCount}</span>
-                                    <span class="dept-stat-pct">(${activePct}%)</span>
+                                <span data-status-filter="active" class="dept-stat-pill ${cActive > 0 ? 'is-active' : 'is-empty'}" title="Đang hoạt động: ${cActive} nhân sự (${cActivePct}%) - Click để lọc">
+                                    <span class="dept-dot ${cActive > 0 ? 'is-active' : 'is-muted'}"></span>
+                                    <span>${cActive}</span>
+                                    <span class="dept-stat-pct">(${cActivePct}%)</span>
                                 </span>
-                                <span data-status-filter="disabled" class="dept-stat-pill ${disabledCount > 0 ? 'is-disabled' : 'is-empty'}" title="Đã nghỉ việc: ${disabledCount} nhân sự (${disabledPct}%) - Click để lọc">
-                                    <span class="dept-dot ${disabledCount > 0 ? 'is-disabled' : 'is-muted'}"></span>
-                                    <span>${disabledCount}</span>
-                                    <span class="dept-stat-pct">(${disabledPct}%)</span>
+                                <span data-status-filter="disabled" class="dept-stat-pill ${cDisabled > 0 ? 'is-disabled' : 'is-empty'}" title="Đã nghỉ việc: ${cDisabled} nhân sự (${cDisabledPct}%) - Click để lọc">
+                                    <span class="dept-dot ${cDisabled > 0 ? 'is-disabled' : 'is-muted'}"></span>
+                                    <span>${cDisabled}</span>
+                                    <span class="dept-stat-pct">(${cDisabledPct}%)</span>
                                 </span>
-                                <span class="dept-total-count">${count} <span>nhân sự</span></span>
-                                <i class="fa-solid fa-chevron-right dept-row-arrow" aria-hidden="true"></i>
+                                <span class="dept-total-count">${cCount} <span>nhân sự</span></span>
                             </div>
                         </div>
                         <div class="dept-bar-track">
-                            ${activeSegHtml}
-                            ${disabledSegHtml}
+                            ${cActiveSegHtml}
+                            ${cDisabledSegHtml}
                         </div>
                     `;
-                    elDeptList.appendChild(div);
+
+                    companyRow.onclick = (e) => {
+                        const statusTarget = e.target.closest('[data-status-filter]');
+                        if (statusTarget) {
+                            e.stopPropagation();
+                            applyTreeFilter({
+                                company,
+                                dept: '',
+                                status: statusTarget.getAttribute('data-status-filter')
+                            });
+                            return;
+                        }
+                        groupEl.classList.toggle('is-collapsed');
+                    };
+
+                    const childrenWrap = document.createElement('div');
+                    childrenWrap.className = 'dept-tree-children';
+
+                    sortedDepts.forEach((dept, idx) => {
+                        const stats = cStats.depts[dept];
+                        const count = stats.total;
+                        const activeCount = stats.active;
+                        const disabledCount = stats.disabled;
+                        const activePct = count > 0 ? Math.round((activeCount / count) * 100) : 0;
+                        const disabledPct = count > 0 ? (100 - activePct) : 0;
+
+                        const rankClass = idx < 3 ? ` rank-${idx + 1}` : '';
+                        const rankLabel = String(idx + 1).padStart(2, '0');
+                        const safeDept = escapeHtml(dept);
+
+                        const div = document.createElement('div');
+                        div.className = 'dept-dist-item dept-tree-child';
+                        div.title = `${company} ▸ ${dept}: ${count} nhân sự — Đang hoạt động: ${activeCount} (${activePct}%) | Đã nghỉ việc: ${disabledCount} (${disabledPct}%)`;
+
+                        div.onclick = (e) => {
+                            const statusTarget = e.target.closest('[data-status-filter]');
+                            applyTreeFilter({
+                                company,
+                                dept,
+                                status: statusTarget ? statusTarget.getAttribute('data-status-filter') : ''
+                            });
+                        };
+
+                        const activeSegHtml = activeCount > 0
+                            ? `<div class="dept-bar-seg is-active" style="flex: ${activeCount} 1 0%;" title="Đang hoạt động: ${activeCount} (${activePct}%)"></div>`
+                            : '';
+                        const disabledSegHtml = disabledCount > 0
+                            ? `<div class="dept-bar-seg is-disabled" style="flex: ${disabledCount} 1 0%;" title="Đã nghỉ việc: ${disabledCount} (${disabledPct}%)"></div>`
+                            : '';
+
+                        div.innerHTML = `
+                            <div class="dept-dist-row-top">
+                                <div class="dept-dist-name-wrap">
+                                    <span class="dept-rank-badge${rankClass}">${rankLabel}</span>
+                                    <span class="dept-dist-name">${safeDept}</span>
+                                </div>
+                                <div class="dept-dist-metrics">
+                                    <span data-status-filter="active" class="dept-stat-pill ${activeCount > 0 ? 'is-active' : 'is-empty'}" title="Đang hoạt động: ${activeCount} nhân sự (${activePct}%) - Click để lọc">
+                                        <span class="dept-dot ${activeCount > 0 ? 'is-active' : 'is-muted'}"></span>
+                                        <span>${activeCount}</span>
+                                        <span class="dept-stat-pct">(${activePct}%)</span>
+                                    </span>
+                                    <span data-status-filter="disabled" class="dept-stat-pill ${disabledCount > 0 ? 'is-disabled' : 'is-empty'}" title="Đã nghỉ việc: ${disabledCount} nhân sự (${disabledPct}%) - Click để lọc">
+                                        <span class="dept-dot ${disabledCount > 0 ? 'is-disabled' : 'is-muted'}"></span>
+                                        <span>${disabledCount}</span>
+                                        <span class="dept-stat-pct">(${disabledPct}%)</span>
+                                    </span>
+                                    <span class="dept-total-count">${count} <span>nhân sự</span></span>
+                                    <i class="fa-solid fa-chevron-right dept-row-arrow" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="dept-bar-track">
+                                ${activeSegHtml}
+                                ${disabledSegHtml}
+                            </div>
+                        `;
+                        childrenWrap.appendChild(div);
+                    });
+
+                    groupEl.appendChild(companyRow);
+                    groupEl.appendChild(childrenWrap);
+                    elDeptList.appendChild(groupEl);
                 });
             }
         }
@@ -3092,6 +3250,13 @@ async function startApp() {
             const rawUserTitle = (item.userTitle || '').trim();
             const rawUserDept = (item.userDept || '').trim();
             const rawUserCompany = (item.userCompany || '').trim();
+            const safeUserCompany = escapeHtml(rawUserCompany);
+            const matchedCompanyInfo = rawUserCompany && Array.isArray(congTyList)
+                ? congTyList.find(c => c && String(c.code || '').trim().toLowerCase() === rawUserCompany.toLowerCase())
+                : null;
+            const safeCompanyTooltip = matchedCompanyInfo && matchedCompanyInfo.name
+                ? escapeHtml(`${rawUserCompany} — ${matchedCompanyInfo.name}`)
+                : safeUserCompany;
             const initials = escapeHtml(getUserInitials(item.userName));
 
             const rawEmail = (item.userEmail || '').trim();
@@ -3127,7 +3292,6 @@ async function startApp() {
             const userInfoTilesHtml = [
                 buildUserTile({ label: 'Chức vụ', val: rawUserTitle, emptyLabel: 'Chưa có chức vụ', iconClass: 'fa-solid fa-user-tie', colorClass: 'is-title' }),
                 buildUserTile({ label: 'Phòng ban', val: rawUserDept, emptyLabel: 'Chưa có phòng ban', iconClass: 'fa-solid fa-building', colorClass: 'is-dept' }),
-                buildUserTile({ label: 'Công ty', val: rawUserCompany, emptyLabel: 'Chưa có công ty', iconClass: 'fa-solid fa-city', colorClass: 'is-company', isWide: true }),
                 buildUserTile({ label: 'Email', val: rawEmail, emptyLabel: 'Chưa có Email', iconClass: 'fa-regular fa-envelope', colorClass: 'is-email', isWide: true, copyLabel: 'Email' }),
                 buildUserTile({ label: 'Số điện thoại', val: rawPhone, emptyLabel: 'Chưa có SĐT', iconClass: 'fa-solid fa-phone', colorClass: 'is-phone', copyLabel: 'Số điện thoại' }),
                 buildUserTile({ label: 'Ngày sinh', val: dobDisplay, emptyLabel: 'Chưa có ngày sinh', iconClass: 'fa-solid fa-cake-candles', colorClass: 'is-dob' }),
@@ -3163,6 +3327,10 @@ async function startApp() {
                                     ${safeEmployeeCode
                                         ? `<button type="button" class="user-empcode-chip btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><span class="empcode-prefix">MSNV</span><span class="empcode-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy empcode-copy-ico" aria-hidden="true"></i></button>`
                                         : `<span class="user-empcode-chip is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
+                                    }
+                                    ${safeUserCompany
+                                        ? `<span class="user-company-chip" title="Công ty: ${safeCompanyTooltip}"><i class="fa-solid fa-city" aria-hidden="true"></i><span>${safeUserCompany}</span></span>`
+                                        : `<span class="user-company-chip is-empty" title="Chưa cập nhật Công ty">Chưa có CTY</span>`
                                     }
                                 </div>
                             </div>
