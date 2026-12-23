@@ -2391,7 +2391,7 @@ async function startApp() {
                     });
 
                     const groupEl = document.createElement('div');
-                    groupEl.className = 'dept-tree-group';
+                    groupEl.className = 'dept-tree-group is-collapsed';
 
                     const companyRow = document.createElement('div');
                     companyRow.className = `dept-tree-company${isUnassignedComp ? ' is-unassigned' : ''}`;
