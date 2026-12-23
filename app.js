@@ -3371,27 +3371,34 @@ async function startApp() {
                 <td>
                     <div class="user-info-card ${item.userDisabled ? 'is-disabled' : ''}">
                         <div class="user-card-head">
-                            <div class="user-avatar-chip ${item.userDisabled ? 'is-disabled' : ''}" aria-hidden="true">${initials}</div>
-                            <div class="user-head-main">
-                                <span class="user-name-link btn-edit-thietbi" data-index="${originalIndex}" title="Click để chỉnh sửa thông tin nhân sự">
-                                    <span>${safeUserName}</span>
-                                    <i class="fa-regular fa-pen-to-square user-edit-hint" aria-hidden="true"></i>
-                                </span>
-                                <div class="user-head-meta">
-                                    <span class="user-id-chip${safeUserId ? '' : ' is-empty'}">${safeUserId || 'Chưa có ID'}</span>
-                                    ${safeEmployeeCode
-                                        ? `<button type="button" class="user-empcode-chip btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><span class="empcode-prefix">MSNV</span><span class="empcode-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy empcode-copy-ico" aria-hidden="true"></i></button>`
-                                        : `<span class="user-empcode-chip is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
-                                    }
-                                    ${safeUserCompany
-                                        ? `<span class="user-company-chip" title="Công ty: ${safeCompanyTooltip}"><i class="fa-solid fa-city" aria-hidden="true"></i><span>${safeUserCompany}</span></span>`
-                                        : `<span class="user-company-chip is-empty" title="Chưa cập nhật Công ty">Chưa có CTY</span>`
-                                    }
+                            <div class="user-head-top">
+                                <div class="user-avatar-chip ${item.userDisabled ? 'is-disabled' : ''}" aria-hidden="true">${initials}</div>
+                                <div class="user-head-identity">
+                                    <span class="user-name-link btn-edit-thietbi" data-index="${originalIndex}" title="Click để chỉnh sửa thông tin nhân sự">
+                                        <span>${safeUserName}</span>
+                                        <i class="fa-regular fa-pen-to-square user-edit-hint" aria-hidden="true"></i>
+                                    </span>
+                                    <div class="user-head-subline">
+                                        ${safeUserId
+                                            ? `<button type="button" class="user-id-inline btn-copy-user-field" data-copy-value="${safeUserId}" data-copy-label="ID nhân viên" title="Bấm để sao chép ID: ${safeUserId}"><i class="fa-solid fa-at" aria-hidden="true"></i><span>${safeUserId}</span><i class="fa-regular fa-copy id-copy-ico" aria-hidden="true"></i></button>`
+                                            : `<span class="user-id-inline is-empty">Chưa có ID</span>`
+                                        }
+                                    </div>
+                                </div>
+                                <div class="user-head-status">
+                                    ${onlineStatusHtml}
+                                    ${statusBadgeHtml}
                                 </div>
                             </div>
-                            <div class="user-head-status">
-                                ${onlineStatusHtml}
-                                ${statusBadgeHtml}
+                            <div class="user-head-meta-bar">
+                                ${safeUserCompany
+                                    ? `<span class="user-meta-pill is-company" title="Công ty: ${safeCompanyTooltip}"><i class="fa-solid fa-city" aria-hidden="true"></i><span class="meta-pill-label">CTY</span><span class="meta-pill-val">${safeUserCompany}</span></span>`
+                                    : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Công ty"><i class="fa-solid fa-city" aria-hidden="true"></i><span>Chưa có CTY</span></span>`
+                                }
+                                ${safeEmployeeCode
+                                    ? `<button type="button" class="user-meta-pill is-empcode btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><span class="meta-pill-label">MSNV</span><span class="meta-pill-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy meta-copy-ico" aria-hidden="true"></i></button>`
+                                    : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
+                                }
                             </div>
                         </div>
                         <div class="user-info-tiles">
