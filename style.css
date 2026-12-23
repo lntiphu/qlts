@@ -4496,41 +4496,31 @@ body.light-theme .dept-bar-track {
     cursor: default;
 }
 
-.user-head-meta-bar {
+.user-head-meta-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
-    padding: 5px 7px;
-    border-radius: 8px;
-    background: rgba(9, 13, 23, 0.36);
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    margin-top: 2px;
 }
 
 .user-meta-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 22px;
-    padding: 0 8px;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
     margin: 0;
     box-sizing: border-box;
-    border-radius: 6px;
-    font-size: 11px;
+    border-radius: 5px;
+    font-size: 10.5px;
     font-weight: 600;
     line-height: 1;
     font-family: inherit;
     letter-spacing: 0.2px;
     transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     user-select: text;
-}
-
-.user-meta-pill .meta-pill-label {
-    font-size: 9.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    opacity: 0.72;
+    white-space: nowrap;
 }
 
 .user-meta-pill .meta-pill-val {
@@ -4538,15 +4528,27 @@ body.light-theme .dept-bar-track {
     font-variant-numeric: tabular-nums;
 }
 
+.user-meta-pill.is-userid {
+    background: rgba(56, 189, 248, 0.13);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    cursor: pointer;
+}
+
+.user-meta-pill.is-userid:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(125, 211, 252, 0.5);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
+}
+
+.user-meta-pill.is-userid .meta-copy-ico {
+    color: #7dd3fc;
+}
+
 .user-meta-pill.is-company {
     background: rgba(20, 184, 166, 0.14);
     border: 1px solid rgba(45, 212, 191, 0.32);
     color: #5eead4;
-}
-
-.user-meta-pill.is-company i {
-    font-size: 9.5px;
-    color: #2dd4bf;
 }
 
 .user-meta-pill.is-empcode {
@@ -5345,9 +5347,15 @@ body.light-theme .user-id-inline.is-empty {
     color: #94a3b8;
 }
 
-body.light-theme .user-head-meta-bar {
-    background: #f1f5f9;
-    border-color: #e2e8f0;
+body.light-theme .user-meta-pill.is-userid {
+    background: rgba(2, 132, 199, 0.1);
+    border-color: rgba(2, 132, 199, 0.28);
+    color: #0284c7;
+}
+
+body.light-theme .user-meta-pill.is-userid:hover {
+    background: rgba(2, 132, 199, 0.16);
+    border-color: rgba(2, 132, 199, 0.45);
 }
 
 body.light-theme .user-meta-pill.is-company {

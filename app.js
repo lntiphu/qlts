@@ -3378,10 +3378,18 @@ async function startApp() {
                                         <span>${safeUserName}</span>
                                         <i class="fa-regular fa-pen-to-square user-edit-hint" aria-hidden="true"></i>
                                     </span>
-                                    <div class="user-head-subline">
+                                    <div class="user-head-meta-row">
                                         ${safeUserId
-                                            ? `<button type="button" class="user-id-inline btn-copy-user-field" data-copy-value="${safeUserId}" data-copy-label="ID nhân viên" title="Bấm để sao chép ID: ${safeUserId}"><i class="fa-solid fa-at" aria-hidden="true"></i><span>${safeUserId}</span><i class="fa-regular fa-copy id-copy-ico" aria-hidden="true"></i></button>`
-                                            : `<span class="user-id-inline is-empty">Chưa có ID</span>`
+                                            ? `<button type="button" class="user-meta-pill is-userid btn-copy-user-field" data-copy-value="${safeUserId}" data-copy-label="ID nhân viên" title="ID: ${safeUserId} (Bấm để sao chép)"><span class="meta-pill-val">${safeUserId}</span><i class="fa-regular fa-copy meta-copy-ico" aria-hidden="true"></i></button>`
+                                            : `<span class="user-meta-pill is-empty" title="Chưa có ID">Chưa có ID</span>`
+                                        }
+                                        ${safeEmployeeCode
+                                            ? `<button type="button" class="user-meta-pill is-empcode btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="MSNV: ${safeEmployeeCode} (Bấm để sao chép)"><span class="meta-pill-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy meta-copy-ico" aria-hidden="true"></i></button>`
+                                            : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
+                                        }
+                                        ${safeUserCompany
+                                            ? `<span class="user-meta-pill is-company" title="Công ty: ${safeCompanyTooltip}"><span class="meta-pill-val">${safeUserCompany}</span></span>`
+                                            : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Công ty">Chưa có CTY</span>`
                                         }
                                     </div>
                                 </div>
@@ -3389,16 +3397,6 @@ async function startApp() {
                                     ${onlineStatusHtml}
                                     ${statusBadgeHtml}
                                 </div>
-                            </div>
-                            <div class="user-head-meta-bar">
-                                ${safeUserCompany
-                                    ? `<span class="user-meta-pill is-company" title="Công ty: ${safeCompanyTooltip}"><i class="fa-solid fa-city" aria-hidden="true"></i><span class="meta-pill-label">CTY</span><span class="meta-pill-val">${safeUserCompany}</span></span>`
-                                    : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Công ty"><i class="fa-solid fa-city" aria-hidden="true"></i><span>Chưa có CTY</span></span>`
-                                }
-                                ${safeEmployeeCode
-                                    ? `<button type="button" class="user-meta-pill is-empcode btn-copy-user-field" data-copy-value="${safeEmployeeCode}" data-copy-label="Mã số NV" title="Bấm để sao chép Mã số NV: ${safeEmployeeCode}"><span class="meta-pill-label">MSNV</span><span class="meta-pill-val">${safeEmployeeCode}</span><i class="fa-regular fa-copy meta-copy-ico" aria-hidden="true"></i></button>`
-                                    : `<span class="user-meta-pill is-empty" title="Chưa cập nhật Mã số NV">Chưa có MSNV</span>`
-                                }
                             </div>
                         </div>
                         <div class="user-info-tiles">
