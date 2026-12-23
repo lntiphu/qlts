@@ -2395,7 +2395,7 @@ async function startApp() {
 
                     const companyRow = document.createElement('div');
                     companyRow.className = `dept-tree-company${isUnassignedComp ? ' is-unassigned' : ''}`;
-                    companyRow.title = `${company}${compFullName ? ` (${compFullName})` : ''}: ${cCount} nhân sự — Đang hoạt động: ${cActive} (${cActivePct}%) | Đã nghỉ việc: ${cDisabled} (${cDisabledPct}%)`;
+                    companyRow.title = `${company}${compFullName ? ` (${compFullName})` : ''} • ${sortedDepts.length} phòng ban • ${cCount} nhân sự — Đang hoạt động: ${cActive} (${cActivePct}%) | Đã nghỉ việc: ${cDisabled} (${cDisabledPct}%)`;
 
                     const cActiveSegHtml = cActive > 0
                         ? `<div class="dept-bar-seg is-active" style="flex: ${cActive} 1 0%;" title="Đang hoạt động: ${cActive} (${cActivePct}%)"></div>`
@@ -2411,11 +2411,9 @@ async function startApp() {
                                     <i class="fa-solid fa-chevron-down"></i>
                                 </span>
                                 <span class="dept-tree-company-badge${isUnassignedComp ? ' is-unassigned' : ''}">
-                                    <i class="fa-solid ${isUnassignedComp ? 'fa-circle-question' : 'fa-city'}" aria-hidden="true"></i>
-                                    <span>${escapeHtml(company)}</span>
+                                    <i class="fa-solid ${isUnassignedComp ? 'fa-circle-question' : 'fa-building'}" aria-hidden="true"></i>
+                                    <span class="dept-tree-company-code">${escapeHtml(company)}</span>
                                 </span>
-                                ${compFullName ? `<span class="dept-tree-company-sub" title="${escapeHtml(compFullName)}">${escapeHtml(compFullName)}</span>` : ''}
-                                <span class="dept-tree-dept-tag">${sortedDepts.length} PB</span>
                             </div>
                             <div class="dept-dist-metrics">
                                 <span data-status-filter="active" class="dept-stat-pill ${cActive > 0 ? 'is-active' : 'is-empty'}" title="Đang hoạt động: ${cActive} nhân sự (${cActivePct}%) - Click để lọc">
@@ -2428,10 +2426,10 @@ async function startApp() {
                                     <span>${cDisabled}</span>
                                     <span class="dept-stat-pct">(${cDisabledPct}%)</span>
                                 </span>
-                                <span class="dept-total-count">${cCount} <span>nhân sự</span></span>
+                                <span class="dept-total-count is-company">${cCount} <span>nhân sự</span></span>
                             </div>
                         </div>
-                        <div class="dept-bar-track">
+                        <div class="dept-bar-track is-company">
                             ${cActiveSegHtml}
                             ${cDisabledSegHtml}
                         </div>

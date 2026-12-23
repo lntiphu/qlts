@@ -4085,50 +4085,64 @@ body.light-theme .rbac-role-card.active-role-viewer {
 .dept-tree-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
 }
 
 .dept-tree-company {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(37, 51, 141, 0.14) 100%);
+    gap: 9px;
+    padding: 12px 14px 11px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.13) 0%, rgba(30, 41, 82, 0.62) 55%, rgba(15, 23, 42, 0.72) 100%);
     border: 1px solid rgba(45, 212, 191, 0.28);
+    border-left: 3px solid #2dd4bf;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.3);
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     user-select: none;
 }
 
 .dept-tree-company:hover {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.16) 0%, rgba(37, 51, 141, 0.22) 100%);
-    border-color: rgba(45, 212, 191, 0.5);
-    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.2) 0%, rgba(37, 51, 141, 0.42) 55%, rgba(15, 23, 42, 0.8) 100%);
+    border-color: rgba(45, 212, 191, 0.52);
+    border-left-color: #5eead4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    transform: translateY(-1px);
 }
 
 .dept-tree-company.is-unassigned {
-    background: rgba(148, 163, 184, 0.05);
-    border: 1px dashed rgba(148, 163, 184, 0.24);
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+    border-left: 3px solid rgba(148, 163, 184, 0.45);
+    box-shadow: none;
 }
 
 .dept-tree-company.is-unassigned:hover {
-    background: rgba(148, 163, 184, 0.09);
-    border-color: rgba(148, 163, 184, 0.4);
+    background: rgba(148, 163, 184, 0.1);
+    border-color: rgba(148, 163, 184, 0.42);
+    transform: none;
 }
 
 .dept-tree-toggle {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    color: #2dd4bf;
+    color: #5eead4;
     background: rgba(20, 184, 166, 0.14);
+    border: 1px solid rgba(45, 212, 191, 0.22);
     flex-shrink: 0;
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.dept-tree-company:hover .dept-tree-toggle {
+    background: rgba(20, 184, 166, 0.24);
+    border-color: rgba(45, 212, 191, 0.42);
 }
 
 .dept-tree-group.is-collapsed .dept-tree-toggle {
@@ -4138,48 +4152,54 @@ body.light-theme .rbac-role-card.active-role-viewer {
 .dept-tree-company.is-unassigned .dept-tree-toggle {
     color: #94a3b8;
     background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.2);
 }
 
 .dept-tree-company-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: rgba(20, 184, 166, 0.16);
-    border: 1px solid rgba(45, 212, 191, 0.35);
-    color: #5eead4;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.22) 0%, rgba(14, 165, 233, 0.16) 100%);
+    border: 1px solid rgba(45, 212, 191, 0.42);
+    color: #99f6e4;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    box-shadow: 0 2px 8px -2px rgba(20, 184, 166, 0.28);
     flex-shrink: 0;
+}
+
+.dept-tree-company-badge i {
+    font-size: 12px;
+    color: #2dd4bf;
 }
 
 .dept-tree-company-badge.is-unassigned {
     background: rgba(148, 163, 184, 0.1);
     border-color: rgba(148, 163, 184, 0.25);
     color: #94a3b8;
+    font-size: 12.5px;
     font-weight: 600;
+    letter-spacing: 0;
     font-style: italic;
+    box-shadow: none;
 }
 
-.dept-tree-company-sub {
-    font-size: 11.5px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
+.dept-tree-company-badge.is-unassigned i {
+    color: #94a3b8;
 }
 
-.dept-tree-dept-tag {
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.12);
-    color: var(--text-secondary);
-    flex-shrink: 0;
+.dept-total-count.is-company {
+    padding-left: 10px;
+    border-left: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 13.5px;
+}
+
+.dept-bar-track.is-company {
+    height: 6px;
+    background: rgba(15, 23, 42, 0.45);
 }
 
 .dept-tree-children {
@@ -4259,36 +4279,55 @@ body.light-theme .dept-dist-item:hover {
 }
 
 body.light-theme .dept-tree-company {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(37, 51, 141, 0.06) 100%);
-    border-color: rgba(13, 148, 136, 0.3);
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(248, 250, 252, 0.96) 60%, #ffffff 100%);
+    border-color: rgba(13, 148, 136, 0.28);
+    border-left: 3px solid #0d9488;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
 }
 
 body.light-theme .dept-tree-company:hover {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.13) 0%, rgba(37, 51, 141, 0.1) 100%);
-    border-color: rgba(13, 148, 136, 0.5);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.13) 0%, rgba(241, 245, 249, 0.98) 60%, #ffffff 100%);
+    border-color: rgba(13, 148, 136, 0.48);
+    border-left-color: #0f766e;
+    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.09);
 }
 
 body.light-theme .dept-tree-company.is-unassigned {
     background: #f8fafc;
     border-color: #cbd5e1;
+    border-left-color: #94a3b8;
+    box-shadow: none;
 }
 
 body.light-theme .dept-tree-toggle {
     color: #0f766e;
-    background: rgba(13, 148, 136, 0.12);
+    background: rgba(13, 148, 136, 0.1);
+    border-color: rgba(13, 148, 136, 0.22);
 }
 
 body.light-theme .dept-tree-company-badge {
-    background: rgba(13, 148, 136, 0.12);
-    border-color: rgba(13, 148, 136, 0.3);
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.14) 0%, rgba(2, 132, 199, 0.09) 100%);
+    border-color: rgba(13, 148, 136, 0.34);
     color: #0f766e;
+    box-shadow: none;
+}
+
+body.light-theme .dept-tree-company-badge i {
+    color: #0d9488;
 }
 
 body.light-theme .dept-tree-company-badge.is-unassigned {
     background: #f1f5f9;
     border-color: #cbd5e1;
     color: #64748b;
+}
+
+body.light-theme .dept-total-count.is-company {
+    border-left-color: #e2e8f0;
+}
+
+body.light-theme .dept-bar-track.is-company {
+    background: rgba(15, 23, 42, 0.08);
 }
 
 body.light-theme .dept-tree-children {
