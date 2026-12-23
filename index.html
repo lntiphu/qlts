@@ -973,7 +973,10 @@
                                         Trang sau <i class="fa-solid fa-angle-right"></i>
                                     </button>
                                 </div>
-                                <div class="filter-box" style="display: flex; gap: 8px; align-items: center;">
+                                <div class="filter-box" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                    <select id="filter-company-thietbi" class="filter-select" style="max-width: 170px;">
+                                        <option value="">-- Tất cả công ty --</option>
+                                    </select>
                                     <select id="filter-dept-thietbi" class="filter-select" style="max-width: 175px;">
                                         <option value="">-- Tất cả phòng ban --</option>
                                     </select>
@@ -991,7 +994,7 @@
                                 </div>
                                 <div class="search-box" style="width: 250px;">
                                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                                    <input type="text" id="search-thiet-bi" placeholder="Tìm kiếm NV, ID, Phòng ban...">
+                                    <input type="text" id="search-thiet-bi" placeholder="Tìm kiếm NV, ID, Công ty, Phòng ban...">
                                 </div>
                             </div>
                         </div>

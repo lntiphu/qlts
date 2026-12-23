@@ -1485,12 +1485,55 @@ async function startApp() {
     let currentPageThietBi = 1;
     const itemsPerPageThietBi = 10;
 
-    function updateDeptFilterThietBi() {
+    function updateCompanyFilterThietBi() {
+        const select = document.getElementById('filter-company-thietbi');
+        if (!select) return;
+        const currentValue = select.value;
+
+        const companySet = new Set();
+        if (Array.isArray(congTyList)) {
+            congTyList.forEach(c => {
+                if (c && c.code && String(c.code).trim() !== '') {
+                    companySet.add(String(c.code).trim());
+                }
+            });
+        }
+        thietBiList.forEach(item => {
+            const comp = (item.userCompany || '').trim();
+            if (comp) companySet.add(comp);
+        });
+
+        const companies = Array.from(companySet).sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }));
+
+        select.innerHTML = '<option value="">-- Tất cả công ty --</option>';
+        companies.forEach(comp => {
+            const opt = document.createElement('option');
+            opt.value = comp;
+            opt.textContent = comp;
+            select.appendChild(opt);
+        });
+
+        if (companies.includes(currentValue)) {
+            select.value = currentValue;
+        } else {
+            select.value = '';
+        }
+    }
+
+    function updateDeptFilterThietBi(skipCompanyRefresh = false) {
+        if (!skipCompanyRefresh) {
+            updateCompanyFilterThietBi();
+        }
         const select = document.getElementById('filter-dept-thietbi');
         if (!select) return;
         const currentValue = select.value;
+        const selectedCompany = (document.getElementById('filter-company-thietbi')?.value || '').trim();
+
+        const sourceList = selectedCompany
+            ? thietBiList.filter(item => (item.userCompany || '').trim() === selectedCompany)
+            : thietBiList;
         
-        const depts = [...new Set(thietBiList.map(item => (item.userDept || '').trim()).filter(Boolean))];
+        const depts = [...new Set(sourceList.map(item => (item.userDept || '').trim()).filter(Boolean))];
         depts.sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }));
         
         select.innerHTML = '<option value="">-- Tất cả phòng ban --</option>';
@@ -2300,11 +2343,17 @@ async function startApp() {
             } else {
                 const applyTreeFilter = ({ company = '', dept = '', status = '' }) => {
                     switchToTab('tab-cap-phat-list');
+                    const filterCompany = document.getElementById('filter-company-thietbi');
                     const filterDept = document.getElementById('filter-dept-thietbi');
                     const filterStatus = document.getElementById('filter-status-thietbi');
-                    const searchInput = document.getElementById('search-thietbi');
-                    const companyQuery = (company && company !== UNASSIGNED_COMPANY) ? company : '';
+                    const searchInput = document.getElementById('search-thiet-bi');
+                    const companyVal = (company && company !== UNASSIGNED_COMPANY) ? company : '';
 
+                    if (filterCompany) {
+                        updateCompanyFilterThietBi();
+                        filterCompany.value = companyVal;
+                        updateDeptFilterThietBi(true);
+                    }
                     if (filterDept) {
                         filterDept.value = (dept && dept !== UNASSIGNED_DEPT) ? dept : '';
                     }
@@ -2312,10 +2361,10 @@ async function startApp() {
                         filterStatus.value = status || '';
                     }
                     if (searchInput) {
-                        searchInput.value = companyQuery;
+                        searchInput.value = '';
                     }
                     currentPageThietBi = 1;
-                    renderThietBi(companyQuery);
+                    renderThietBi('');
                 };
 
                 sortedCompanies.forEach((company) => {
@@ -2809,6 +2858,9 @@ async function startApp() {
     function renderThietBi(filterText = '') {
         tbodyThietBi.innerHTML = '';
         
+        const companyFilter = document.getElementById('filter-company-thietbi')
+            ? document.getElementById('filter-company-thietbi').value
+            : '';
         const deptFilter = document.getElementById('filter-dept-thietbi') 
             ? document.getElementById('filter-dept-thietbi').value 
             : '';
@@ -2842,6 +2894,9 @@ async function startApp() {
         // Safe filter matching keyword
         const keywords = filterText.toLowerCase().split(/\s+/).filter(Boolean);
         const filtered = sortedList.filter(item => {
+            if (companyFilter && (item.userCompany || '').trim() !== companyFilter) {
+                return false;
+            }
             if (deptFilter && (item.userDept || '').trim() !== deptFilter) {
                 return false;
             }
@@ -5615,6 +5670,15 @@ async function startApp() {
         currentPageThietBi = 1;
         renderThietBi(e.target.value.trim());
     });
+
+    const filterCompanyThietBi = document.getElementById('filter-company-thietbi');
+    if (filterCompanyThietBi) {
+        filterCompanyThietBi.addEventListener('change', () => {
+            updateDeptFilterThietBi(true);
+            currentPageThietBi = 1;
+            renderThietBi(searchThietBi.value.trim());
+        });
+    }
 
     const filterDeptThietBi = document.getElementById('filter-dept-thietbi');
     if (filterDeptThietBi) {
