@@ -10046,7 +10046,7 @@ async function startApp() {
             if (noteUpdatedMeta) {
                 const ts = formatNoteTimestamp(existing.updatedAt || existing.createdAt);
                 noteUpdatedMeta.innerHTML = ts
-                    ? `<i class="fa-regular fa-clock"></i> Cập nhật lần cuối: <strong>${escapeHTML(ts)}</strong>`
+                    ? `<i class="fa-regular fa-clock"></i> Cập nhật lần cuối: <strong>${escapeHtml(ts)}</strong>`
                     : `<i class="fa-regular fa-keyboard"></i> Nhấn <strong>Ctrl + S</strong> để lưu nhanh`;
             }
         } else {
@@ -10207,22 +10207,22 @@ async function startApp() {
             const updatedStr = formatNoteTimestamp(item.updatedAt || item.createdAt);
 
             html += `
-                <div class="note-item-card ${isSelected ? 'is-selected-card' : ''}" data-note-date="${escapeHTML(item.noteDate)}">
+                <div class="note-item-card ${isSelected ? 'is-selected-card' : ''}" data-note-date="${escapeHtml(item.noteDate)}">
                     <div class="note-item-date-box">
                         <span class="note-item-day">${dayNum}</span>
                         <span class="note-item-month">Thg ${monthNum}/${dt.getFullYear()}</span>
                         <span class="note-item-weekday">${weekdayStr}</span>
                     </div>
                     <div class="note-item-body">
-                        ${item.title ? `<h4 class="note-item-title">${escapeHTML(item.title)}</h4>` : ''}
-                        <div class="note-item-content">${escapeHTML(item.content || '')}</div>
-                        ${updatedStr ? `<div class="note-item-meta"><i class="fa-regular fa-clock"></i> Cập nhật: ${escapeHTML(updatedStr)}</div>` : ''}
+                        ${item.title ? `<h4 class="note-item-title">${escapeHtml(item.title)}</h4>` : ''}
+                        <div class="note-item-content">${escapeHtml(item.content || '')}</div>
+                        ${updatedStr ? `<div class="note-item-meta"><i class="fa-regular fa-clock"></i> Cập nhật: ${escapeHtml(updatedStr)}</div>` : ''}
                     </div>
                     <div class="note-item-actions">
-                        <button type="button" class="btn-icon btn-edit btn-edit-note-card" data-date="${escapeHTML(item.noteDate)}" title="Chỉnh sửa ghi chú ngày này">
+                        <button type="button" class="btn-icon btn-edit btn-edit-note-card" data-date="${escapeHtml(item.noteDate)}" title="Chỉnh sửa ghi chú ngày này">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button type="button" class="btn-icon btn-delete btn-delete-note-card" data-date="${escapeHTML(item.noteDate)}" title="Xóa ghi chú ngày này">
+                        <button type="button" class="btn-icon btn-delete btn-delete-note-card" data-date="${escapeHtml(item.noteDate)}" title="Xóa ghi chú ngày này">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
