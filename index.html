@@ -311,9 +311,9 @@
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Gia hạn bản quyền</span>
                 </button>
-                <button class="menu-item" data-tab="tab-task" id="menu-item-task">
-                    <i class="fa-solid fa-list-check"></i>
-                    <span>Task</span>
+                <button class="menu-item" data-tab="tab-note" id="menu-item-note">
+                    <i class="fa-solid fa-note-sticky"></i>
+                    <span>Note</span>
                 </button>
                 <button class="menu-item" data-tab="tab-phan-quyen" id="menu-item-phan-quyen">
                     <i class="fa-solid fa-users-gear"></i>
@@ -1788,481 +1788,155 @@
                     </div>
                 </section>
 
-                <!-- 8. TAB TASK HỖ TRỢ -->
-                <section id="tab-task" class="tab-content">
-                    <!-- Top Summary Statistics Cards (Next-Gen Interactive Stat Cards) -->
-                    <div class="task-stat-grid">
-                        <!-- Card 1: Tổng số Task -->
-                        <div class="task-stat-card card-total" data-filter-preset="all" title="Bấm để lọc Tất cả công việc">
-                            <div class="task-stat-top">
-                                <div>
-                                    <div class="task-stat-label">
-                                        <span class="task-stat-dot"></span>
-                                        <span>Tổng số Task</span>
-                                    </div>
-                                    <div class="task-stat-value" id="task-stat-total">0</div>
-                                </div>
-                                <div class="task-stat-icon-wrap">
-                                    <i class="fa-solid fa-layer-group"></i>
-                                </div>
+                <!-- 8. TAB NOTE (GHI CHÚ CÔNG VIỆC THEO NGÀY / THÁNG) -->
+                <section id="tab-note" class="tab-content">
+                    <!-- Top Month & Year Strip Bar -->
+                    <div class="card note-month-bar-card">
+                        <div class="note-year-nav">
+                            <div class="note-year-controls">
+                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-prev-year" title="Năm trước">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <span id="note-current-year-label" class="note-year-label">2026</span>
+                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-next-year" title="Năm sau">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
                             </div>
-                            <div class="task-stat-footer">
-                                <span class="task-stat-subtext" id="task-stat-sub-total">
-                                    <i class="fa-solid fa-list-check"></i> Toàn bộ công việc
+                            <div class="note-bar-summary">
+                                <span class="note-summary-pill" id="note-month-count-pill">
+                                    <i class="fa-solid fa-calendar-check"></i> 0 ngày có ghi chú trong tháng
                                 </span>
-                                <span class="task-stat-action-hint">
-                                    <span>Lọc</span> <i class="fa-solid fa-arrow-right"></i>
-                                </span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-note-today">
+                                    <i class="fa-solid fa-crosshairs"></i> Hôm nay
+                                </button>
                             </div>
                         </div>
-
-                        <!-- Card 2: Chưa hoàn thành -->
-                        <div class="task-stat-card card-pending" data-filter-preset="pending" title="Bấm để lọc Việc chưa hoàn thành">
-                            <div class="task-stat-top">
-                                <div>
-                                    <div class="task-stat-label">
-                                        <span class="task-stat-dot"></span>
-                                        <span>Chưa hoàn thành</span>
-                                    </div>
-                                    <div class="task-stat-value" id="task-stat-pending">0</div>
-                                </div>
-                                <div class="task-stat-icon-wrap">
-                                    <i class="fa-solid fa-hourglass-half"></i>
-                                </div>
-                            </div>
-                            <div class="task-stat-footer">
-                                <span class="task-stat-subtext text-warning" id="task-stat-sub-pending">
-                                    <i class="fa-solid fa-circle-exclamation pulse"></i> Đang chờ xử lý
-                                </span>
-                                <span class="task-stat-action-hint">
-                                    <span>Lọc</span> <i class="fa-solid fa-arrow-right"></i>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Card 3: Đã hoàn thành -->
-                        <div class="task-stat-card card-completed" data-filter-preset="completed" title="Bấm để lọc Việc đã hoàn thành">
-                            <div class="task-stat-top">
-                                <div>
-                                    <div class="task-stat-label">
-                                        <span class="task-stat-dot"></span>
-                                        <span>Đã hoàn thành</span>
-                                    </div>
-                                    <div class="task-stat-value" id="task-stat-completed">0</div>
-                                </div>
-                                <div class="task-stat-icon-wrap">
-                                    <i class="fa-solid fa-circle-check"></i>
-                                </div>
-                            </div>
-                            <div class="task-stat-footer">
-                                <span class="task-stat-subtext text-success" id="task-stat-sub-completed">
-                                    <i class="fa-solid fa-chart-pie"></i> 100% hoàn thành
-                                </span>
-                                <span class="task-stat-action-hint">
-                                    <span>Lọc</span> <i class="fa-solid fa-arrow-right"></i>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Card 4: Hôm nay -->
-                        <div class="task-stat-card card-today" data-filter-preset="today" title="Bấm để lọc Công việc hôm nay">
-                            <div class="task-stat-top">
-                                <div>
-                                    <div class="task-stat-label">
-                                        <span class="task-stat-dot"></span>
-                                        <span>Hôm nay</span>
-                                    </div>
-                                    <div class="task-stat-value" id="task-stat-today">0</div>
-                                </div>
-                                <div class="task-stat-icon-wrap">
-                                    <i class="fa-solid fa-calendar-day"></i>
-                                </div>
-                            </div>
-                            <div class="task-stat-footer">
-                                <span class="task-stat-subtext text-cyan" id="task-stat-sub-today">
-                                    <i class="fa-regular fa-calendar-check"></i> Trong ngày hôm nay
-                                </span>
-                                <span class="task-stat-action-hint">
-                                    <span>Lọc</span> <i class="fa-solid fa-arrow-right"></i>
-                                </span>
-                            </div>
+                        <div class="note-months-strip" id="note-months-strip">
+                            <!-- Rendered dynamically by JS: Tháng 1 .. Tháng 12 -->
                         </div>
                     </div>
 
-                    <!-- Form Card (Thêm / Sửa Task Hỗ Trợ) -->
-                    <div class="card form-card task-editor-card" style="display: none; margin-bottom: 24px;">
-                        <div class="task-form-header">
-                            <div style="display: flex; align-items: center; gap: 14px;">
-                                <div class="task-form-badge">
-                                    <i class="fa-solid fa-list-check"></i>
-                                </div>
-                                <div>
-                                    <h3 class="section-title" id="title-form-task" style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary);">
-                                        Thêm Task Hỗ Trợ Mới
-                                    </h3>
-                                    <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">Ghi nhận công việc hỗ trợ kỹ thuật, xử lý sự cố người dùng & thiết bị</p>
-                                </div>
+                    <!-- Main 2-Column Workspace: Calendar + Daily Note Editor -->
+                    <div class="note-workspace-grid">
+                        <!-- Left: Monthly Calendar -->
+                        <div class="card note-calendar-card">
+                            <div class="note-calendar-header">
+                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-prev-month" title="Tháng trước">
+                                    <i class="fa-solid fa-angle-left"></i>
+                                </button>
+                                <h3 class="note-calendar-title" id="note-calendar-title">Tháng 12 / 2026</h3>
+                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-next-month" title="Tháng sau">
+                                    <i class="fa-solid fa-angle-right"></i>
+                                </button>
                             </div>
-                            <button type="button" class="btn-close-task-form" id="btn-close-form-task-top" title="Đóng form">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
+
+                            <div class="note-calendar-weekdays">
+                                <span>T2</span>
+                                <span>T3</span>
+                                <span>T4</span>
+                                <span>T5</span>
+                                <span>T6</span>
+                                <span class="weekend">T7</span>
+                                <span class="weekend">CN</span>
+                            </div>
+
+                            <div class="note-calendar-days" id="note-calendar-days">
+                                <!-- Rendered dynamically by JS -->
+                            </div>
+
+                            <div class="note-calendar-legend">
+                                <span class="legend-item"><i class="legend-dot dot-today"></i> Hôm nay</span>
+                                <span class="legend-item"><i class="legend-dot dot-selected"></i> Đang chọn</span>
+                                <span class="legend-item"><i class="legend-dot dot-has-note"></i> Có ghi chú</span>
+                            </div>
                         </div>
-                        
-                        <form id="form-task" autocomplete="off">
-                            <input type="hidden" id="edit-index-task" value="">
-                            <input type="hidden" id="task-user-name" value="">
-                            
-                            <div class="grid grid-col-6" style="gap: 18px;">
-                                <!-- 1. ID Nhân viên -->
-                                <div class="form-group col-span-3-lg">
-                                    <label for="task-user-id" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                                        <span><i class="fa-solid fa-id-card-clip" style="color: #60a5fa; margin-right: 5px;"></i> ID Nhân viên</span>
-                                        <small style="color: var(--text-muted); font-weight: 400; font-size: 11.5px;">(chọn từ nhân sự hoặc gõ tùy ý)</small>
-                                    </label>
-                                    <div class="task-input-icon-wrap">
-                                        <i class="fa-solid fa-user task-input-icon"></i>
-                                        <input type="text" id="task-user-id" list="datalist-task-users" placeholder="VD: hangttt, NV001, hoặc để trống..." class="task-custom-input" style="width: 100%; height: 42px; border-radius: 8px;">
-                                        <datalist id="datalist-task-users"></datalist>
-                                    </div>
-                                    <!-- Live Employee Preview Card -->
-                                    <div id="task-user-hint" class="task-employee-live-preview" style="display: none;">
-                                        <div style="display: flex; align-items: center; gap: 10px;">
-                                            <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;">
-                                                <i class="fa-solid fa-user-check"></i>
-                                            </div>
-                                            <div>
-                                                <span id="task-user-hint-text" style="font-size: 13px; font-weight: 600; color: #93c5fd;"></span>
-                                            </div>
-                                        </div>
-                                    </div>
+
+                        <!-- Right: Daily Note Editor -->
+                        <div class="card note-editor-card">
+                            <div class="note-editor-header">
+                                <div class="note-editor-date-info">
+                                    <span class="note-editor-badge">
+                                        <i class="fa-solid fa-pen-to-square"></i> Ghi chú ngày
+                                    </span>
+                                    <h3 class="note-editor-date-title" id="note-editor-date-title">Thứ Ba, 29/12/2026</h3>
                                 </div>
-
-                                <!-- 2. Giờ & Ngày hỗ trợ -->
-                                <div class="form-group col-span-3-lg">
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                                        <!-- Giờ -->
-                                        <div>
-                                            <label for="task-time" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                                                <span><i class="fa-regular fa-clock" style="color: #38bdf8; margin-right: 5px;"></i> Giờ</span>
-                                                <button type="button" id="btn-now-task-time" style="background: none; border: none; color: #38bdf8; font-size: 11px; cursor: pointer; text-decoration: underline; font-weight: 500; padding: 0;">Bây giờ</button>
-                                            </label>
-                                            <input type="text" id="task-time" placeholder="HH:mm (VD: 14:30)" maxlength="5" class="task-custom-input" style="width: 100%; height: 42px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 14px;">
-                                        </div>
-                                        <!-- Ngày -->
-                                        <div>
-                                            <label for="task-date" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                                                <span><i class="fa-regular fa-calendar-days" style="color: #c084fc; margin-right: 5px;"></i> Ngày (*)</span>
-                                                <button type="button" id="btn-today-task-date" style="background: none; border: none; color: #c084fc; font-size: 11px; cursor: pointer; text-decoration: underline; font-weight: 500; padding: 0;">Hôm nay</button>
-                                            </label>
-                                            <input type="text" id="task-date" required placeholder="dd/mm/yyyy" maxlength="10" class="task-custom-input" style="width: 100%; height: 42px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 14px;">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 3. Loại hỗ trợ (Visual Selection Cards) -->
-                                <div class="form-group col-span-6">
-                                    <label style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: block;">
-                                        <i class="fa-solid fa-shapes" style="color: #a855f7; margin-right: 5px;"></i> Loại hỗ trợ (*)
-                                    </label>
-                                    <select id="task-type" required style="display: none;">
-                                        <option value="Phần cứng">Phần cứng</option>
-                                        <option value="Phần mềm" selected>Phần mềm</option>
-                                        <option value="Hỗ trợ phòng họp">Hỗ trợ phòng họp</option>
-                                        <option value="Khác">Khác</option>
-                                    </select>
-                                    
-                                    <div class="task-type-selector-grid">
-                                        <!-- Card 1: Phần cứng -->
-                                        <div class="task-type-card-opt" data-type="Phần cứng">
-                                            <div class="task-type-card-icon" style="background: rgba(249, 115, 22, 0.15); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.3);">
-                                                <i class="fa-solid fa-microchip"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #f97316;">Phần cứng</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Máy tính, màn hình, phím chuột, máy in, linh kiện...</p>
-                                            </div>
-                                        </div>
-
-                                        <!-- Card 2: Phần mềm -->
-                                        <div class="task-type-card-opt is-active" data-type="Phần mềm">
-                                            <div class="task-type-card-icon" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">
-                                                <i class="fa-solid fa-laptop-code"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #818cf8;">Phần mềm</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Cài Win, Office, ERG Chat, email, fix lỗi app...</p>
-                                            </div>
-                                        </div>
-
-                                        <!-- Card 3: Hỗ trợ phòng họp -->
-                                        <div class="task-type-card-opt" data-type="Hỗ trợ phòng họp">
-                                            <div class="task-type-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3);">
-                                                <i class="fa-solid fa-people-roof"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #c084fc;">Hỗ trợ phòng họp</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Máy chiếu, TV, micro, họp trực tuyến, âm thanh...</p>
-                                            </div>
-                                        </div>
-
-                                        <!-- Card 4: Khác -->
-                                        <div class="task-type-card-opt" data-type="Khác">
-                                            <div class="task-type-card-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">
-                                                <i class="fa-solid fa-screwdriver-wrench"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #38bdf8;">Khác</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Mạng LAN, Wifi, tài khoản, camera, hướng dẫn...</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 4. Kênh hỗ trợ (Visual Selection Cards) -->
-                                <div class="form-group col-span-6">
-                                    <label style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: block;">
-                                        <i class="fa-solid fa-headset" style="color: #38bdf8; margin-right: 5px;"></i> Kênh hỗ trợ (*)
-                                    </label>
-                                    <select id="task-channel" required style="display: none;">
-                                        <option value="Remote" selected>Remote</option>
-                                        <option value="Trực tiếp">Trực tiếp</option>
-                                    </select>
-                                    
-                                    <div class="task-channel-selector-grid">
-                                        <!-- Card 1: Remote -->
-                                        <div class="task-channel-card-opt is-active" data-channel="Remote">
-                                            <div class="task-channel-card-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">
-                                                <i class="fa-solid fa-network-wired"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #38bdf8;">Remote</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Hỗ trợ từ xa (UltraViewer, AnyDesk, TeamViewer, Zalo, Call...)</p>
-                                            </div>
-                                        </div>
-
-                                        <!-- Card 2: Trực tiếp -->
-                                        <div class="task-channel-card-opt" data-channel="Trực tiếp">
-                                            <div class="task-channel-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #a5ce3a; border: 1px solid rgba(16, 185, 129, 0.3);">
-                                                <i class="fa-solid fa-handshake"></i>
-                                            </div>
-                                            <div>
-                                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #a5ce3a;">Trực tiếp</h4>
-                                                <p style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">Xử lý tại chỗ (bàn làm việc người dùng, phòng họp, kho máy...)</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 4. Mô tả công việc -->
-                                <div class="form-group col-span-6">
-                                    <label for="task-description" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: block;">
-                                        <i class="fa-solid fa-align-left" style="color: #a5ce3a; margin-right: 5px;"></i> Mô tả công việc đã làm (*)
-                                    </label>
-                                    <textarea id="task-description" rows="3" required placeholder="Nhập chi tiết nội dung công việc kỹ thuật đã thực hiện hoặc xử lý sự cố..." class="task-custom-input" style="width: 100%; border-radius: 8px; resize: vertical; min-height: 85px;"></textarea>
-                                    
-                                    <!-- Quick template chips -->
-                                    <div style="margin-top: 8px;">
-                                        <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-right: 4px;">Gợi ý nhanh:</span>
-                                        <div class="task-chips-container" style="display: inline-flex;">
-                                            <span class="task-template-chip" data-text="Cài đặt lại Windows và bộ Office">+ Cài lại Win & Office</span>
-                                            <span class="task-template-chip" data-text="Hỗ trợ cập nhật ERG Chat bị lỗi">+ Fix lỗi ERG Chat</span>
-                                            <span class="task-template-chip" data-text="Cài đặt kết nối máy in văn phòng">+ Kết nối máy in</span>
-                                            <span class="task-template-chip" data-text="Khắc phục sự cố mất mạng LAN / Wifi">+ Sửa mạng LAN/Wifi</span>
-                                            <span class="task-template-chip" data-text="Cấu hình tài khoản email Outlook">+ Cấu hình Outlook</span>
-                                            <span class="task-template-chip" data-text="Thay bàn phím và chuột mới">+ Thay phím/chuột</span>
-                                            <span class="task-template-chip" data-text="Setup âm thanh, máy chiếu và họp trực tuyến phòng họp">+ Setup phòng họp</span>
-                                            <span class="task-template-chip" data-text="Vệ sinh máy và tra keo tản nhiệt">+ Vệ sinh máy</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 5. Trạng thái hoàn thành -->
-                                <div class="form-group col-span-6" id="group-task-status-edit" style="display: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 14px 18px;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                                        <div>
-                                            <span style="font-weight: 600; font-size: 13.5px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                                                <i class="fa-solid fa-toggle-on" style="color: #a5ce3a;"></i> Trạng thái hoàn thành công việc
-                                            </span>
-                                            <p style="margin: 3px 0 0 0; font-size: 12px; color: var(--text-secondary);">Gạt nút để cập nhật công việc đã xử lý xong hay vẫn đang chờ xử lý</p>
-                                        </div>
-                                        <div class="task-toggle-wrapper">
-                                            <label class="task-switch">
-                                                <input type="checkbox" id="task-completed-form">
-                                                <span class="task-slider"></span>
-                                            </label>
-                                            <span id="task-form-status-label" class="task-status-pill is-pending">
-                                                <i class="fa-solid fa-clock"></i> Chưa hoàn thành
-                                            </span>
-                                        </div>
-                                    </div>
+                                <div class="note-editor-date-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-prev-day" title="Ngày trước">
+                                        <i class="fa-solid fa-angle-left"></i>
+                                    </button>
+                                    <input type="date" id="note-date-picker" class="note-date-input" title="Chọn nhanh ngày">
+                                    <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-next-day" title="Ngày sau">
+                                        <i class="fa-solid fa-angle-right"></i>
+                                    </button>
+                                    <span class="note-status-pill" id="note-status-pill">Mới</span>
                                 </div>
                             </div>
 
-                            <div class="form-actions" style="margin-top: 22px; display: flex; gap: 12px; align-items: center;">
-                                <button type="submit" class="btn task-btn-primary" id="btn-save-task">
-                                    <i class="fa-solid fa-floppy-disk"></i> Lưu Task Hỗ Trợ
-                                </button>
-                                <button type="button" class="btn btn-task-reset" id="btn-cancel-task" style="padding: 9px 18px !important; font-size: 13.5px !important;">
-                                    <i class="fa-solid fa-xmark"></i> Hủy
-                                </button>
-                            </div>
-                        </form>
+                            <form id="form-work-note" class="note-editor-form">
+                                <div class="form-group note-title-group">
+                                    <label for="note-title">Tiêu đề ngắn <span class="text-muted">(tùy chọn)</span></label>
+                                    <input type="text" id="note-title" placeholder="VD: Cài đặt máy mới, xử lý mạng tầng 3, kiểm kê kho...">
+                                </div>
+
+                                <div class="note-quick-toolbar">
+                                    <span class="note-toolbar-label">Chèn nhanh:</span>
+                                    <button type="button" class="note-chip-btn" data-insert="- ">
+                                        <i class="fa-solid fa-list-ul"></i> Gạch đầu dòng
+                                    </button>
+                                    <button type="button" class="note-chip-btn" data-insert="✓ ">
+                                        <i class="fa-solid fa-check"></i> Hoàn thành
+                                    </button>
+                                    <button type="button" class="note-chip-btn" data-insert="time">
+                                        <i class="fa-regular fa-clock"></i> Giờ hiện tại
+                                    </button>
+                                </div>
+
+                                <div class="form-group note-content-group">
+                                    <label for="note-content">Nội dung công việc đã làm (*)</label>
+                                    <textarea id="note-content" rows="9" placeholder="- 08:30: Cài đặt laptop cho nhân sự mới...&#10;- 10:15: Kiểm tra camera khu vực kho...&#10;- 14:00: Bàn giao thiết bị phòng Kế toán..."></textarea>
+                                </div>
+
+                                <div class="note-editor-footer">
+                                    <span class="note-shortcut-hint" id="note-updated-meta">
+                                        <i class="fa-regular fa-keyboard"></i> Nhấn <strong>Ctrl + S</strong> để lưu nhanh
+                                    </span>
+                                    <div class="note-editor-buttons">
+                                        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-note">
+                                            <i class="fa-solid fa-trash-can"></i> Xóa ngày này
+                                        </button>
+                                        <button type="submit" class="btn btn-primary" id="btn-save-note">
+                                            <i class="fa-solid fa-floppy-disk"></i> Lưu Ghi Chú
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
 
-                    <!-- Table Card (Danh Sách Task Hỗ Trợ) -->
-                    <div class="card table-card" id="table-card-task">
-                        <div class="table-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
-                            <!-- Header Row 1: Title and Actions -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-                                <div style="display: flex; align-items: center; gap: 14px;">
-                                    <div class="task-form-badge" style="width: 44px; height: 44px; font-size: 20px;">
-                                        <i class="fa-solid fa-clipboard-check"></i>
-                                    </div>
-                                    <div>
-                                        <h3 class="table-title" style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary);">
-                                            Quản Lý Task Hỗ Trợ Người Dùng
-                                        </h3>
-                                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 3px 0 0 0;">Theo dõi các yêu cầu hỗ trợ kỹ thuật, tiến độ xử lý và lịch sử hỗ trợ</p>
-                                    </div>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                    <button type="button" class="task-btn-primary" id="btn-open-add-task">
-                                        <i class="fa-solid fa-plus"></i> Thêm Task Mới
-                                    </button>
-                                </div>
+                    <!-- Bottom: Monthly Notes List -->
+                    <div class="card note-monthly-list-card">
+                        <div class="note-list-header">
+                            <div>
+                                <h3 class="table-title" id="note-list-heading">
+                                    <i class="fa-solid fa-calendar-days"></i> Danh Sách Ghi Chú Tháng 12 / 2026
+                                </h3>
+                                <p class="note-list-subtitle" id="note-list-subtitle">Tổng hợp các công việc đã ghi nhận theo từng ngày trong tháng</p>
                             </div>
-
-                            <!-- Header Row 2: Bộ lọc & Mục lục theo Ngày / Tháng / Năm / Loại hỗ trợ -->
-                            <div class="task-filter-panel">
-                                <div style="display: flex; align-items: center; gap: 3px; flex-wrap: wrap;">
-                                    <!-- Mục lục: Loại hỗ trợ -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-solid fa-shapes" style="color: #a5ce3a;"></i> Loại:</span>
-                                        <select id="filter-task-type" class="task-custom-select">
-                                            <option value="">Tất cả loại</option>
-                                            <option value="Phần cứng">Phần cứng</option>
-                                            <option value="Phần mềm">Phần mềm</option>
-                                            <option value="Hỗ trợ phòng họp">Hỗ trợ phòng họp</option>
-                                            <option value="Khác">Khác</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Mục lục: Kênh hỗ trợ -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-solid fa-headset" style="color: #38bdf8;"></i> Kênh:</span>
-                                        <select id="filter-task-channel" class="task-custom-select">
-                                            <option value="">Tất cả kênh</option>
-                                            <option value="Remote">Remote</option>
-                                            <option value="Trực tiếp">Trực tiếp</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Mục lục: Trạng thái -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-solid fa-toggle-on" style="color: #34d399;"></i> Trạng thái:</span>
-                                        <select id="filter-task-status" class="task-custom-select">
-                                            <option value="">Tất cả</option>
-                                            <option value="pending">Chưa hoàn thành</option>
-                                            <option value="completed">Đã hoàn thành</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Mục lục Thời gian: Năm -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-solid fa-calendar" style="color: #60a5fa;"></i> Năm:</span>
-                                        <select id="filter-task-year" class="task-custom-select">
-                                            <option value="">Tất cả năm</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Mục lục Thời gian: Tháng -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-regular fa-calendar-days" style="color: #0284c7;"></i> Tháng:</span>
-                                        <select id="filter-task-month" class="task-custom-select">
-                                            <option value="">Tất cả tháng</option>
-                                            <option value="01">Tháng 01</option>
-                                            <option value="02">Tháng 02</option>
-                                            <option value="03">Tháng 03</option>
-                                            <option value="04">Tháng 04</option>
-                                            <option value="05">Tháng 05</option>
-                                            <option value="06">Tháng 06</option>
-                                            <option value="07">Tháng 07</option>
-                                            <option value="08">Tháng 08</option>
-                                            <option value="09">Tháng 09</option>
-                                            <option value="10">Tháng 10</option>
-                                            <option value="11">Tháng 11</option>
-                                            <option value="12">Tháng 12</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Mục lục Thời gian: Ngày -->
-                                    <div class="task-filter-group">
-                                        <span class="task-filter-label"><i class="fa-solid fa-calendar-day" style="color: #a5ce3a;"></i> Ngày:</span>
-                                        <input type="text" id="filter-task-date" placeholder="dd/mm/yyyy" maxlength="10" class="task-custom-input">
-                                    </div>
-
-                                    <!-- Nút Reset Filter -->
-                                    <button type="button" id="btn-reset-task-filter" class="btn-task-reset" title="Xóa toàn bộ bộ lọc">
-                                        <i class="fa-solid fa-rotate-left"></i> Đặt lại
-                                    </button>
-                                </div>
-
-                                <!-- Quick Preset Tags & Search bar -->
-                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-                                    <div class="task-quick-tags">
-                                        <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-right: 4px;">Xem nhanh:</span>
-                                        <button type="button" class="task-tag-btn active" data-preset="all">Tất cả</button>
-                                        <button type="button" class="task-tag-btn" data-preset="today">Hôm nay</button>
-                                        <button type="button" class="task-tag-btn" data-preset="this-month">Tháng này</button>
-                                        <button type="button" class="task-tag-btn" data-preset="this-year">Năm nay</button>
-                                        <button type="button" class="task-tag-btn" data-preset="pending">Chưa hoàn thành</button>
-                                        <button type="button" class="task-tag-btn" data-preset="completed">Đã hoàn thành</button>
-                                    </div>
-                                    <div class="search-box" style="margin: 0; min-width: 260px;">
-                                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                                        <input type="text" id="search-task" placeholder="Tìm ID nhân viên, mô tả, hỗ trợ..." class="task-custom-input" style="width: 100%; padding-left: 34px !important;">
-                                    </div>
+                            <div class="note-list-controls">
+                                <select id="note-view-scope" class="note-scope-select" title="Phạm vi hiển thị">
+                                    <option value="month">Tháng đang chọn</option>
+                                    <option value="year">Cả năm đang chọn</option>
+                                    <option value="all">Tất cả các tháng</option>
+                                </select>
+                                <div class="search-box">
+                                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                    <input type="text" id="search-note" placeholder="Tìm nội dung công việc...">
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Table -->
-                        <div class="table-responsive" style="margin-top: 4px;">
-                            <table class="data-table" id="table-task">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 50px;" class="text-center">#</th>
-                                        <th style="width: 170px;">ID Nhân viên</th>
-                                        <th style="width: 130px;">Hỗ trợ</th>
-                                        <th style="width: 125px;">Kênh hỗ trợ</th>
-                                        <th>Mô tả công việc</th>
-                                        <th style="width: 150px;">Thời gian</th>
-                                        <th style="width: 220px;" class="text-center">Trạng thái (Nút gạt)</th>
-                                        <th style="width: 110px;" class="text-center">Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody-task">
-                                    <tr class="empty-row">
-                                        <td colspan="8" class="text-center text-muted">Chưa có task hỗ trợ nào!</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Pagination Controls -->
-                        <div class="pagination-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px;">
-                            <div class="pagination-info" style="font-size: 13.5px; color: var(--text-secondary);">
-                                Đang hiển thị <span id="pag-start-task" style="font-weight: 700; color: var(--text-primary);">0</span> - <span id="pag-end-task" style="font-weight: 700; color: var(--text-primary);">0</span> trên tổng số <span id="pag-total-task" style="font-weight: 700; color: var(--text-primary);">0</span> bản ghi
-                            </div>
-                            <div class="pagination-buttons" style="display: flex; gap: 8px; align-items: center;">
-                                <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-task" style="padding: 7px 14px; font-size: 13px;">
-                                    <i class="fa-solid fa-angle-left"></i> Trang trước
-                                </button>
-                                <span id="pag-current-task" style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); min-width: 80px; text-align: center;">Trang 1 / 1</span>
-                                <button type="button" class="btn btn-secondary btn-sm" id="btn-next-task" style="padding: 7px 14px; font-size: 13px;">
-                                    Trang sau <i class="fa-solid fa-angle-right"></i>
-                                </button>
-                            </div>
+                        <div class="note-monthly-list" id="note-monthly-list">
+                            <!-- Rendered dynamically by JS -->
                         </div>
                     </div>
                 </section>
@@ -2514,8 +2188,8 @@
                                         <span><i class="fa-solid fa-calendar-check" style="color: #fb7185; width: 18px;"></i> Gia hạn bản quyền</span>
                                     </label>
                                     <label class="rbac-check-item">
-                                        <input type="checkbox" class="rbac-tab-chk" value="tab-task" checked>
-                                        <span><i class="fa-solid fa-list-check" style="color: #a855f7; width: 18px;"></i> Task</span>
+                                        <input type="checkbox" class="rbac-tab-chk" value="tab-note" checked>
+                                        <span><i class="fa-solid fa-note-sticky" style="color: #a5ce3a; width: 18px;"></i> Note</span>
                                     </label>
                                 </div>
                             </div>
@@ -3140,14 +2814,14 @@
                     </div>
                 </div>
 
-                <!-- Option Task: Task Hỗ Trợ -->
-                <div class="option-add-card" data-action="add-task" style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 14px;">
-                    <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(168, 85, 247, 0.15); color: #a855f7; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
-                        <i class="fa-solid fa-list-check"></i>
+                <!-- Option Note: Ghi chú công việc -->
+                <div class="option-add-card" data-action="add-note" style="background: rgba(165, 206, 58, 0.08); border: 1px solid rgba(165, 206, 58, 0.25); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(165, 206, 58, 0.16); color: #a5ce3a; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                        <i class="fa-solid fa-note-sticky"></i>
                     </div>
                     <div>
-                        <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0 0 3px 0;">Thêm Task Hỗ Trợ</h4>
-                        <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Ghi nhận công việc hỗ trợ kỹ thuật người dùng</p>
+                        <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0 0 3px 0;">Thêm Note Công Việc</h4>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Ghi chú công việc đã làm theo ngày trong tháng</p>
                     </div>
                 </div>
 

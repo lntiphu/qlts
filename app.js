@@ -31,7 +31,7 @@ async function startApp() {
     let cameraList = [];
     let tipsList = [];
     let giaHanList = [];
-    let taskList = [];
+    let noteList = [];
     // Dữ liệu thiết bị lưu kho phục hồi an toàn (Initial Seed)
     const initialKhoSeed = [
     {
@@ -767,29 +767,19 @@ async function startApp() {
                 expiry_date: dateToISO(js.expiryDate)
             })
         },
-        tasks: {
+        workNotes: {
             fromDB: (db) => ({
                 id: db.id,
-                userId: db.user_id || db.userId || '',
-                userName: db.user_name || db.userName || '',
-                supportType: db.support_type || db.supportType || 'Phần cứng',
-                supportChannel: db.support_channel || db.supportChannel || 'Remote',
-                description: db.description || '',
-                time: db.support_time || db.supportTime || db.time || '',
-                date: db.support_date ? formatDateDMY(db.support_date) : (db.date || ''),
-                completed: db.completed === true,
+                noteDate: db.note_date ? String(db.note_date).slice(0, 10) : (db.noteDate || ''),
+                title: db.title || '',
+                content: db.content || '',
                 createdAt: db.created_at || db.createdAt || '',
                 updatedAt: db.updated_at || db.updatedAt || ''
             }),
             toDB: (js) => ({
-                user_id: js.userId || null,
-                user_name: js.userName || null,
-                support_type: js.supportType || 'Phần cứng',
-                support_channel: js.supportChannel || 'Remote',
-                description: js.description || '',
-                support_time: js.time || null,
-                support_date: dateToISO(js.date) || js.date,
-                completed: !!js.completed,
+                note_date: js.noteDate,
+                title: js.title || null,
+                content: js.content || '',
                 updated_at: new Date().toISOString()
             })
         },
@@ -895,7 +885,7 @@ async function startApp() {
         { id: 'tab-camera', name: 'Thông tin camera' },
         { id: 'tab-tips', name: 'Tip & Trick' },
         { id: 'tab-gia-han', name: 'Gia hạn bản quyền' },
-        { id: 'tab-task', name: 'Task' }
+        { id: 'tab-note', name: 'Note' }
     ];
 
     function getRolePresetPermissions(role) {
@@ -905,7 +895,7 @@ async function startApp() {
         }
         if (role === 'editor') {
             return { canAdd: true, canEdit: true, canDelete: false, canExport: false,
-                allowedTabs: ['tab-trang-chu', 'tab-cap-phat-list', 'tab-kho-thiet-bi', 'tab-cong-ty', 'tab-ho-tro', 'tab-tips', 'tab-gia-han', 'tab-task'] };
+                allowedTabs: ['tab-trang-chu', 'tab-cap-phat-list', 'tab-kho-thiet-bi', 'tab-cong-ty', 'tab-ho-tro', 'tab-tips', 'tab-gia-han', 'tab-note'] };
         }
         return { canAdd: false, canEdit: false, canDelete: false, canExport: false,
             allowedTabs: ['tab-trang-chu', 'tab-cap-phat-list', 'tab-kho-thiet-bi', 'tab-ho-tro', 'tab-tips'] };
@@ -979,7 +969,7 @@ async function startApp() {
     }
 
     function hideAllTabForms() {
-        const tabs = ['tab-kho-thiet-bi', 'tab-cong-ty', 'tab-account', 'tab-ho-tro', 'tab-camera', 'tab-tips', 'tab-gia-han', 'tab-task', 'tab-phan-quyen'];
+        const tabs = ['tab-kho-thiet-bi', 'tab-cong-ty', 'tab-account', 'tab-ho-tro', 'tab-camera', 'tab-tips', 'tab-gia-han', 'tab-phan-quyen'];
         tabs.forEach(tabId => showTabTableOnly(tabId));
     }
 
@@ -1037,7 +1027,7 @@ async function startApp() {
             if (targetTabId === 'tab-cap-phat-list') tabName = 'Danh sách đã cấp phát';
             else if (targetTabId === 'tab-cap-phat-form') tabName = 'Quản lý cấp phát';
             else if (targetTabId === 'tab-kho-thiet-bi') tabName = 'Thiết bị lưu kho';
-            else if (targetTabId === 'tab-task') tabName = 'Task';
+            else if (targetTabId === 'tab-note') tabName = 'Note';
             else if (targetTabId === 'tab-phan-quyen') tabName = 'Phân quyền User';
             else tabName = 'Trang chủ';
         }
@@ -1050,8 +1040,8 @@ async function startApp() {
                 renderDashboard();
             } else if (targetTabId === 'tab-kho-thiet-bi') {
                 renderKho();
-            } else if (targetTabId === 'tab-task') {
-                if (typeof renderTask === 'function') renderTask();
+            } else if (targetTabId === 'tab-note') {
+                if (typeof renderWorkNotes === 'function') renderWorkNotes();
             } else if (targetTabId === 'tab-phan-quyen' && typeof renderPhanQuyen === 'function') {
                 renderPhanQuyen();
             }
@@ -5607,9 +5597,9 @@ async function startApp() {
         } else if (action === 'add-gia-han') {
             targetTabId = 'tab-gia-han';
             resetFn = typeof resetFormGiaHan === 'function' ? resetFormGiaHan : null;
-        } else if (action === 'add-task') {
-            targetTabId = 'tab-task';
-            resetFn = typeof resetFormTask === 'function' ? resetFormTask : null;
+        } else if (action === 'add-note') {
+            targetTabId = 'tab-note';
+            resetFn = typeof focusTodayWorkNote === 'function' ? focusTodayWorkNote : null;
         } else if (action === 'add-kho') {
             targetTabId = 'tab-kho-thiet-bi';
             resetFn = typeof resetFormKho === 'function' ? resetFormKho : null;
@@ -9929,921 +9919,609 @@ async function startApp() {
     }
 
     // =========================================================================
-    // PHÂN HỆ MỚI: QUẢN LÝ TASK HỖ TRỢ (SUPPORT TASKS)
+    // PHÂN HỆ: NOTE GHI CHÚ CÔNG VIỆC THEO NGÀY / HIỂN THỊ THEO THÁNG
     // =========================================================================
-    const formTask = document.getElementById('form-task');
-    const tbodyTask = document.getElementById('tbody-task');
-    const searchTask = document.getElementById('search-task');
-    const btnCancelTask = document.getElementById('btn-cancel-task');
-    const btnSaveTask = document.getElementById('btn-save-task');
-    const editIndexTask = document.getElementById('edit-index-task');
-    const btnOpenAddTask = document.getElementById('btn-open-add-task');
+    const noteYearLabel = document.getElementById('note-current-year-label');
+    const noteMonthCountPill = document.getElementById('note-month-count-pill');
+    const noteMonthsStrip = document.getElementById('note-months-strip');
+    const noteCalendarTitle = document.getElementById('note-calendar-title');
+    const noteCalendarDays = document.getElementById('note-calendar-days');
+    const noteEditorDateTitle = document.getElementById('note-editor-date-title');
+    const noteDatePicker = document.getElementById('note-date-picker');
+    const noteStatusPill = document.getElementById('note-status-pill');
+    const formWorkNote = document.getElementById('form-work-note');
+    const noteTitleInput = document.getElementById('note-title');
+    const noteContentInput = document.getElementById('note-content');
+    const noteUpdatedMeta = document.getElementById('note-updated-meta');
+    const btnDeleteNote = document.getElementById('btn-delete-note');
+    const btnSaveNote = document.getElementById('btn-save-note');
+    const noteListHeading = document.getElementById('note-list-heading');
+    const noteListSubtitle = document.getElementById('note-list-subtitle');
+    const noteViewScope = document.getElementById('note-view-scope');
+    const searchNoteInput = document.getElementById('search-note');
+    const noteMonthlyListEl = document.getElementById('note-monthly-list');
 
-    const taskUserIdInput = document.getElementById('task-user-id');
-    const taskUserNameInput = document.getElementById('task-user-name');
-    const taskTypeSelect = document.getElementById('task-type');
-    const taskChannelSelect = document.getElementById('task-channel');
-    const taskDescInput = document.getElementById('task-description');
-    const taskTimeInput = document.getElementById('task-time');
-    const taskDateInput = document.getElementById('task-date');
-    const taskCompletedForm = document.getElementById('task-completed-form');
-    const groupTaskStatusEdit = document.getElementById('group-task-status-edit');
-    const titleFormTask = document.getElementById('title-form-task');
-    const taskUserHint = document.getElementById('task-user-hint');
-    const taskUserHintText = document.getElementById('task-user-hint-text');
+    function getLocalTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
 
-    const filterTaskType = document.getElementById('filter-task-type');
-    const filterTaskChannel = document.getElementById('filter-task-channel');
-    const filterTaskStatus = document.getElementById('filter-task-status');
-    const filterTaskYear = document.getElementById('filter-task-year');
-    const filterTaskMonth = document.getElementById('filter-task-month');
-    const filterTaskDate = document.getElementById('filter-task-date');
-    const btnResetTaskFilter = document.getElementById('btn-reset-task-filter');
+    function parseLocalISO(iso) {
+        const parts = String(iso || '').split('-').map(Number);
+        if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
 
-    let currentPageTask = 1;
-    const itemsPerPageTask = 10;
-    let currentTaskPreset = 'all';
+    function dateObjToISO(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
 
-    function saveTaskToLocalStorage() {
+    const VI_WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const VI_WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+    function formatVietnameseFullDate(iso) {
+        const dt = parseLocalISO(iso);
+        const day = String(dt.getDate()).padStart(2, '0');
+        const month = String(dt.getMonth() + 1).padStart(2, '0');
+        return `${VI_WEEKDAYS[dt.getDay()]}, ${day}/${month}/${dt.getFullYear()}`;
+    }
+
+    function formatNoteTimestamp(ts) {
+        if (!ts) return '';
+        const dt = new Date(ts);
+        if (Number.isNaN(dt.getTime())) return '';
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        const mo = String(dt.getMonth() + 1).padStart(2, '0');
+        return `${hh}:${mm} - ${dd}/${mo}/${dt.getFullYear()}`;
+    }
+
+    function saveWorkNotesToLocalStorage() {
         try {
-            localStorage.setItem('tasks_list', JSON.stringify(taskList));
-            saveToLocalStorageFallback('tasks', taskList);
+            localStorage.setItem('work_notes_list', JSON.stringify(noteList));
+            saveToLocalStorageFallback('work_notes', noteList);
         } catch (e) {
-            console.error("Error writing LocalStorage for tasks:", e);
+            console.error('Error writing LocalStorage for work_notes:', e);
         }
     }
 
-    // Immediate load from local storage
     try {
-        const storedTasks = localStorage.getItem('tasks_list') || localStorage.getItem('fallback_tasks');
-        if (storedTasks) {
-            const parsed = JSON.parse(storedTasks);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                taskList = parsed;
-            }
+        const storedNotes = localStorage.getItem('work_notes_list') || localStorage.getItem('fallback_work_notes');
+        if (storedNotes) {
+            const parsed = JSON.parse(storedNotes);
+            if (Array.isArray(parsed)) noteList = parsed;
         }
     } catch (e) {
-        console.warn('Error reading tasks_list from localStorage:', e);
+        console.warn('Error reading work_notes from localStorage:', e);
     }
 
-    function populateTaskUserDatalist() {
-        const datalist = document.getElementById('datalist-task-users');
-        if (!datalist) return;
-        datalist.innerHTML = '';
-        const seen = new Set();
-        (thietBiList || []).forEach(emp => {
-            const uid = (emp.userId || '').trim();
-            const uname = (emp.userName || '').trim();
-            const udept = (emp.userDept || emp.userCompany || '').trim();
-            if (uid && !seen.has(uid)) {
-                seen.add(uid);
-                const opt = document.createElement('option');
-                opt.value = uid;
-                opt.label = `${uname}${udept ? ' - ' + udept : ''}`;
-                datalist.appendChild(opt);
-            }
-        });
+    const initialTodayISO = getLocalTodayISO();
+    let noteSelectedDate = initialTodayISO;
+    let noteViewYear = parseInt(initialTodayISO.slice(0, 4), 10);
+    let noteViewMonth = parseInt(initialTodayISO.slice(5, 7), 10);
+    let noteIsDirty = false;
+
+    function getNoteByDate(isoDate) {
+        return noteList.find(n => n.noteDate === isoDate) || null;
     }
 
-    function checkTaskUserHint() {
-        if (!taskUserIdInput || !taskUserHint || !taskUserHintText) return;
-        const val = taskUserIdInput.value.trim().toLowerCase();
-        if (!val) {
-            taskUserHint.style.display = 'none';
-            if (taskUserNameInput) taskUserNameInput.value = '';
-            return;
-        }
-        const matched = (thietBiList || []).find(emp => 
-            (emp.userId && emp.userId.trim().toLowerCase() === val) ||
-            (emp.userName && emp.userName.trim().toLowerCase() === val)
-        );
-        if (matched) {
-            taskUserHint.style.display = 'block';
-            taskUserHintText.innerHTML = `<strong>${escapeHtml(matched.userName)}</strong> (${escapeHtml(matched.userId)}) — Phòng: ${escapeHtml(matched.userDept || 'Chưa rõ')}`;
-            if (taskUserNameInput) taskUserNameInput.value = matched.userName;
+    function setNoteStatusPill(state) {
+        if (!noteStatusPill) return;
+        noteStatusPill.classList.remove('is-saved', 'is-dirty');
+        if (state === 'saved') {
+            noteStatusPill.textContent = 'Đã lưu';
+            noteStatusPill.classList.add('is-saved');
+        } else if (state === 'dirty') {
+            noteStatusPill.textContent = 'Chưa lưu';
+            noteStatusPill.classList.add('is-dirty');
         } else {
-            taskUserHint.style.display = 'none';
+            noteStatusPill.textContent = 'Mới';
         }
     }
 
-    if (taskUserIdInput) {
-        taskUserIdInput.addEventListener('input', checkTaskUserHint);
-        taskUserIdInput.addEventListener('change', checkTaskUserHint);
-    }
+    function loadNoteIntoEditor(isoDate) {
+        noteSelectedDate = isoDate;
+        const dt = parseLocalISO(isoDate);
+        noteViewYear = dt.getFullYear();
+        noteViewMonth = dt.getMonth() + 1;
+        noteIsDirty = false;
 
-    // Attach masks
-    try { attachDateMask(taskDateInput); } catch (e) {}
-    try { attachDateMask(filterTaskDate); } catch (e) {}
+        if (noteEditorDateTitle) noteEditorDateTitle.textContent = formatVietnameseFullDate(isoDate);
+        if (noteDatePicker) noteDatePicker.value = isoDate;
 
-    // Time mask for HH:mm
-    if (taskTimeInput) {
-        taskTimeInput.addEventListener('input', (e) => {
-            let v = e.target.value.replace(/\D/g, '');
-            if (v.length > 4) v = v.substring(0, 4);
-            if (v.length > 2) {
-                e.target.value = v.substring(0, 2) + ':' + v.substring(2);
-            } else {
-                e.target.value = v;
+        const existing = getNoteByDate(isoDate);
+        if (noteTitleInput) noteTitleInput.value = existing ? (existing.title || '') : '';
+        if (noteContentInput) noteContentInput.value = existing ? (existing.content || '') : '';
+
+        if (existing) {
+            setNoteStatusPill('saved');
+            if (btnDeleteNote) btnDeleteNote.classList.remove('hidden');
+            if (noteUpdatedMeta) {
+                const ts = formatNoteTimestamp(existing.updatedAt || existing.createdAt);
+                noteUpdatedMeta.innerHTML = ts
+                    ? `<i class="fa-regular fa-clock"></i> Cập nhật lần cuối: <strong>${escapeHTML(ts)}</strong>`
+                    : `<i class="fa-regular fa-keyboard"></i> Nhấn <strong>Ctrl + S</strong> để lưu nhanh`;
             }
-        });
-    }
-
-    // Buttons now/today
-    const btnNowTaskTime = document.getElementById('btn-now-task-time');
-    if (btnNowTaskTime && taskTimeInput) {
-        btnNowTaskTime.addEventListener('click', () => {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            taskTimeInput.value = `${hh}:${mm}`;
-        });
-    }
-
-    const btnTodayTaskDate = document.getElementById('btn-today-task-date');
-    if (btnTodayTaskDate && taskDateInput) {
-        btnTodayTaskDate.addEventListener('click', () => {
-            const now = new Date();
-            const dd = String(now.getDate()).padStart(2, '0');
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const yyyy = now.getFullYear();
-            taskDateInput.value = `${dd}/${mm}/${yyyy}`;
-        });
-    }
-
-    // Support Type Cards synchronization
-    function syncTaskTypeCards(type) {
-        const targetType = type || 'Phần mềm';
-        if (taskTypeSelect) taskTypeSelect.value = targetType;
-        document.querySelectorAll('.task-type-card-opt').forEach(card => {
-            if (card.getAttribute('data-type') === targetType) {
-                card.classList.add('is-active');
-            } else {
-                card.classList.remove('is-active');
-            }
-        });
-    }
-
-    document.querySelectorAll('.task-type-card-opt').forEach(card => {
-        card.addEventListener('click', () => {
-            const type = card.getAttribute('data-type');
-            if (type) syncTaskTypeCards(type);
-        });
-    });
-
-    if (taskTypeSelect) {
-        taskTypeSelect.addEventListener('change', () => {
-            syncTaskTypeCards(taskTypeSelect.value);
-        });
-    }
-
-    // Support Channel Cards synchronization (Remote vs Trực tiếp)
-    function syncTaskChannelCards(channel) {
-        const target = channel || 'Remote';
-        if (taskChannelSelect) taskChannelSelect.value = target;
-        document.querySelectorAll('.task-channel-card-opt').forEach(card => {
-            if (card.getAttribute('data-channel') === target) {
-                card.classList.add('is-active');
-            } else {
-                card.classList.remove('is-active');
-            }
-        });
-    }
-
-    document.querySelectorAll('.task-channel-card-opt').forEach(card => {
-        card.addEventListener('click', () => {
-            const ch = card.getAttribute('data-channel');
-            if (ch) syncTaskChannelCards(ch);
-        });
-    });
-
-    if (taskChannelSelect) {
-        taskChannelSelect.addEventListener('change', () => {
-            syncTaskChannelCards(taskChannelSelect.value);
-        });
-    }
-
-    // Template chips click
-    document.querySelectorAll('.task-template-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            const text = chip.getAttribute('data-text');
-            if (!text || !taskDescInput) return;
-            if (taskDescInput.value.trim()) {
-                taskDescInput.value = taskDescInput.value.trim() + '\n' + text;
-            } else {
-                taskDescInput.value = text;
-            }
-            taskDescInput.focus();
-        });
-    });
-
-    // Close form button at header
-    const btnCloseFormTaskTop = document.getElementById('btn-close-form-task-top');
-    if (btnCloseFormTaskTop) {
-        btnCloseFormTaskTop.addEventListener('click', resetFormTask);
-    }
-
-    // Status label updater for switch inside form
-    function updateFormStatusLabel(isChecked) {
-        const lbl = document.getElementById('task-form-status-label');
-        if (!lbl) return;
-        if (isChecked) {
-            lbl.className = 'task-status-pill is-completed';
-            lbl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Đã hoàn thành';
         } else {
-            lbl.className = 'task-status-pill is-pending';
-            lbl.innerHTML = '<i class="fa-solid fa-clock"></i> Chưa hoàn thành';
+            setNoteStatusPill('new');
+            if (btnDeleteNote) btnDeleteNote.classList.add('hidden');
+            if (noteUpdatedMeta) {
+                noteUpdatedMeta.innerHTML = `<i class="fa-regular fa-keyboard"></i> Nhấn <strong>Ctrl + S</strong> để lưu nhanh`;
+            }
         }
     }
 
-    if (taskCompletedForm) {
-        taskCompletedForm.addEventListener('change', () => {
-            updateFormStatusLabel(taskCompletedForm.checked);
+    function renderNoteMonthStrip() {
+        if (!noteMonthsStrip) return;
+        if (noteYearLabel) noteYearLabel.textContent = String(noteViewYear);
+
+        const monthCounts = Array(13).fill(0);
+        noteList.forEach(n => {
+            if (!n.noteDate) return;
+            const y = parseInt(n.noteDate.slice(0, 4), 10);
+            const m = parseInt(n.noteDate.slice(5, 7), 10);
+            if (y === noteViewYear && m >= 1 && m <= 12) {
+                monthCounts[m]++;
+            }
         });
+
+        if (noteMonthCountPill) {
+            const countInMonth = monthCounts[noteViewMonth] || 0;
+            noteMonthCountPill.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${countInMonth} ngày có ghi chú trong Tháng ${noteViewMonth}/${noteViewYear}`;
+        }
+
+        let html = '';
+        for (let m = 1; m <= 12; m++) {
+            const cnt = monthCounts[m];
+            const isActive = m === noteViewMonth;
+            html += `
+                <button type="button" class="note-month-pill ${isActive ? 'active' : ''} ${cnt > 0 ? 'has-notes' : ''}" data-month="${m}">
+                    <span class="month-short">Thg ${m}</span>
+                    <span class="month-count">${cnt} ngày</span>
+                </button>
+            `;
+        }
+        noteMonthsStrip.innerHTML = html;
     }
 
-    const taskFormStatusLabel = document.getElementById('task-form-status-label');
-    if (taskFormStatusLabel && taskCompletedForm) {
-        taskFormStatusLabel.style.cursor = 'pointer';
-        taskFormStatusLabel.addEventListener('click', () => {
-            taskCompletedForm.checked = !taskCompletedForm.checked;
-            updateFormStatusLabel(taskCompletedForm.checked);
-        });
+    function renderNoteCalendar() {
+        if (!noteCalendarDays) return;
+        if (noteCalendarTitle) noteCalendarTitle.textContent = `Tháng ${noteViewMonth} / ${noteViewYear}`;
+
+        const todayISO = getLocalTodayISO();
+        const notesSet = new Set(noteList.map(n => n.noteDate));
+        const firstDay = new Date(noteViewYear, noteViewMonth - 1, 1);
+        const daysInMonth = new Date(noteViewYear, noteViewMonth, 0).getDate();
+        // Monday-first offset: Mon=0 .. Sun=6
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        let html = '';
+        for (let i = 0; i < startOffset; i++) {
+            html += `<div class="note-day-cell is-empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${noteViewYear}-${String(noteViewMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dayOfWeek = new Date(noteViewYear, noteViewMonth - 1, d).getDay();
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+            const isToday = iso === todayISO;
+            const isSelected = iso === noteSelectedDate;
+            const hasNote = notesSet.has(iso);
+
+            const classes = [
+                'note-day-cell',
+                isWeekend ? 'is-weekend' : '',
+                isToday ? 'is-today' : '',
+                hasNote ? 'has-note' : '',
+                isSelected ? 'is-selected' : ''
+            ].filter(Boolean).join(' ');
+
+            html += `
+                <button type="button" class="${classes}" data-date="${iso}" title="${formatVietnameseFullDate(iso)}${hasNote ? ' (Đã có ghi chú)' : ''}">
+                    <span class="day-num">${d}</span>
+                    ${hasNote ? '<span class="day-dot"></span>' : ''}
+                </button>
+            `;
+        }
+        noteCalendarDays.innerHTML = html;
     }
 
-    // Quick tags for filter
-    document.querySelectorAll('.task-tag-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.task-tag-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentTaskPreset = btn.getAttribute('data-preset') || 'all';
-            currentPageTask = 1;
-            renderTask();
-        });
-    });
+    function renderMonthlyNotesList() {
+        if (!noteMonthlyListEl) return;
 
-    // Click on top stat cards to filter preset instantly
-    document.querySelectorAll('.task-stat-card[data-filter-preset]').forEach(card => {
-        card.addEventListener('click', () => {
-            const preset = card.getAttribute('data-filter-preset') || 'all';
-            currentTaskPreset = preset;
-            document.querySelectorAll('.task-tag-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-preset') === preset);
-            });
-            currentPageTask = 1;
-            renderTask();
-        });
-    });
+        const scope = noteViewScope ? noteViewScope.value : 'month';
+        const query = searchNoteInput ? searchNoteInput.value.trim().toLowerCase() : '';
+        const monthPrefix = `${noteViewYear}-${String(noteViewMonth).padStart(2, '0')}`;
+        const yearPrefix = `${noteViewYear}-`;
 
-    if (filterTaskType) filterTaskType.addEventListener('change', () => { currentPageTask = 1; renderTask(); });
-    if (filterTaskChannel) filterTaskChannel.addEventListener('change', () => { currentPageTask = 1; renderTask(); });
-    if (filterTaskStatus) filterTaskStatus.addEventListener('change', () => { currentPageTask = 1; renderTask(); });
-    if (filterTaskYear) filterTaskYear.addEventListener('change', () => { currentPageTask = 1; renderTask(); });
-    if (filterTaskMonth) filterTaskMonth.addEventListener('change', () => { currentPageTask = 1; renderTask(); });
-    if (filterTaskDate) filterTaskDate.addEventListener('input', () => { currentPageTask = 1; renderTask(); });
-    if (searchTask) searchTask.addEventListener('input', () => { currentPageTask = 1; renderTask(); });
+        if (noteListHeading) {
+            if (scope === 'month') {
+                noteListHeading.innerHTML = `<i class="fa-solid fa-calendar-days"></i> Danh Sách Ghi Chú Tháng ${noteViewMonth} / ${noteViewYear}`;
+            } else if (scope === 'year') {
+                noteListHeading.innerHTML = `<i class="fa-solid fa-calendar-days"></i> Danh Sách Ghi Chú Năm ${noteViewYear}`;
+            } else {
+                noteListHeading.innerHTML = `<i class="fa-solid fa-calendar-days"></i> Tất Cả Ghi Chú Công Việc`;
+            }
+        }
 
-    if (btnResetTaskFilter) {
-        btnResetTaskFilter.addEventListener('click', () => {
-            if (filterTaskType) filterTaskType.value = '';
-            if (filterTaskChannel) filterTaskChannel.value = '';
-            if (filterTaskStatus) filterTaskStatus.value = '';
-            if (filterTaskYear) filterTaskYear.value = '';
-            if (filterTaskMonth) filterTaskMonth.value = '';
-            if (filterTaskDate) filterTaskDate.value = '';
-            if (searchTask) searchTask.value = '';
-            currentTaskPreset = 'all';
-            document.querySelectorAll('.task-tag-btn').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-preset') === 'all');
-            });
-            currentPageTask = 1;
-            renderTask();
-            showToast('Bộ lọc', 'Đã đặt lại toàn bộ bộ lọc về mặc định!', 'info');
-        });
-    }
-
-    function updateTaskYearsDropdown() {
-        if (!filterTaskYear) return;
-        const currentYear = new Date().getFullYear();
-        const yearsSet = new Set([String(currentYear)]);
-        (taskList || []).forEach(t => {
-            if (t.date) {
-                const parts = t.date.split('/');
-                if (parts.length === 3 && parts[2]) {
-                    yearsSet.add(parts[2].trim());
+        const filtered = noteList
+            .filter(n => {
+                if (!n.noteDate) return false;
+                if (scope === 'month' && !n.noteDate.startsWith(monthPrefix)) return false;
+                if (scope === 'year' && !n.noteDate.startsWith(yearPrefix)) return false;
+                if (query) {
+                    const hay = `${n.noteDate} ${n.title || ''} ${n.content || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
                 }
-            }
-        });
-        const curVal = filterTaskYear.value;
-        const sortedYears = Array.from(yearsSet).sort().reverse();
-        filterTaskYear.innerHTML = '<option value="">Tất cả năm</option>' + 
-            sortedYears.map(y => `<option value="${y}" ${curVal === y ? 'selected' : ''}>Năm ${y}</option>`).join('');
-    }
+                return true;
+            })
+            .sort((a, b) => (b.noteDate || '').localeCompare(a.noteDate || ''));
 
-    function renderTask() {
-        if (!tbodyTask) return;
-        tbodyTask.innerHTML = '';
-        populateTaskUserDatalist();
-        updateTaskYearsDropdown();
-
-        const todayObj = new Date();
-        const todayStr = `${String(todayObj.getDate()).padStart(2, '0')}/${String(todayObj.getMonth() + 1).padStart(2, '0')}/${todayObj.getFullYear()}`;
-        const thisMonthStr = String(todayObj.getMonth() + 1).padStart(2, '0');
-        const thisYearStr = String(todayObj.getFullYear());
-
-        // Update top stats
-        const totalCount = (taskList || []).length;
-        const pendingCount = (taskList || []).filter(t => !t.completed).length;
-        const completedCount = (taskList || []).filter(t => !!t.completed).length;
-        const todayCount = (taskList || []).filter(t => t.date === todayStr).length;
-
-        const elStatTotal = document.getElementById('task-stat-total');
-        const elStatPending = document.getElementById('task-stat-pending');
-        const elStatCompleted = document.getElementById('task-stat-completed');
-        const elStatToday = document.getElementById('task-stat-today');
-
-        if (elStatTotal) elStatTotal.innerText = totalCount;
-        if (elStatPending) elStatPending.innerText = pendingCount;
-        if (elStatCompleted) elStatCompleted.innerText = completedCount;
-        if (elStatToday) elStatToday.innerText = todayCount;
-
-        // Dynamic Subtext & Performance Badges
-        const elStatSubTotal = document.getElementById('task-stat-sub-total');
-        const elStatSubPending = document.getElementById('task-stat-sub-pending');
-        const elStatSubCompleted = document.getElementById('task-stat-sub-completed');
-        const elStatSubToday = document.getElementById('task-stat-sub-today');
-
-        if (elStatSubTotal) elStatSubTotal.innerHTML = `<i class="fa-solid fa-list-check"></i> Toàn bộ công việc`;
-        if (elStatSubPending) {
-            elStatSubPending.innerHTML = pendingCount > 0 
-                ? `<i class="fa-solid fa-circle-exclamation pulse"></i> ${pendingCount} việc chờ xử lý` 
-                : `<i class="fa-solid fa-circle-check"></i> Không tồn đọng`;
-        }
-        if (elStatSubCompleted) {
-            const rate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-            elStatSubCompleted.innerHTML = `<i class="fa-solid fa-chart-pie"></i> ${rate}% hoàn thành`;
-        }
-        if (elStatSubToday) {
-            elStatSubToday.innerHTML = `<i class="fa-regular fa-calendar-check"></i> Hôm nay (${todayStr})`;
+        if (noteListSubtitle) {
+            noteListSubtitle.textContent = filtered.length > 0
+                ? `Hiển thị ${filtered.length} ngày có ghi chú công việc`
+                : 'Chưa có ghi chú nào trong khoảng thời gian này';
         }
 
-        // Helper: Calculate exact absolute timestamp for sorting (newest date & time first)
-        function getTaskSortTimestamp(task) {
-            if (!task) return 0;
-            let y = 0, m = 0, d = 0;
-            if (task.date) {
-                const str = String(task.date).trim();
-                if (str.includes('/')) {
-                    const parts = str.split('/');
-                    if (parts.length === 3) {
-                        d = parseInt(parts[0], 10) || 0;
-                        m = parseInt(parts[1], 10) || 0;
-                        y = parseInt(parts[2], 10) || 0;
-                    }
-                } else if (str.includes('-')) {
-                    const parts = str.split('-');
-                    if (parts.length === 3) {
-                        y = parseInt(parts[0], 10) || 0;
-                        m = parseInt(parts[1], 10) || 0;
-                        d = parseInt(parts[2], 10) || 0;
-                    }
-                }
-            }
-            let hh = 0, mm = 0, ss = 0;
-            if (task.time) {
-                const timeParts = String(task.time).trim().split(':');
-                hh = parseInt(timeParts[0], 10) || 0;
-                mm = parseInt(timeParts[1], 10) || 0;
-                ss = parseInt(timeParts[2], 10) || 0;
-            }
-
-            let dateTimeVal = 0;
-            if (y > 0 && m > 0 && d > 0) {
-                dateTimeVal = new Date(y, m - 1, d, hh, mm, ss).getTime();
-            }
-
-            let createdVal = 0;
-            if (task.createdAt) {
-                const t = new Date(task.createdAt).getTime();
-                if (!isNaN(t)) createdVal = t;
-            } else if (task.updatedAt) {
-                const t = new Date(task.updatedAt).getTime();
-                if (!isNaN(t)) createdVal = t;
-            } else if (typeof task.id === 'string' && /^\d{13}/.test(task.id)) {
-                createdVal = parseInt(task.id.slice(0, 13), 10);
-            }
-
-            return dateTimeVal > 0 ? dateTimeVal : createdVal;
-        }
-
-        // Sort tasks: newest date & time first (mới nhất lên trên cùng)
-        const sortedList = [...(taskList || [])].sort((a, b) => {
-            const timeA = getTaskSortTimestamp(a);
-            const timeB = getTaskSortTimestamp(b);
-            if (timeB !== timeA) return timeB - timeA;
-
-            const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-            const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-            if (createdB !== createdA) return createdB - createdA;
-
-            return String(b.id || '').localeCompare(String(a.id || ''));
-        });
-
-        // Apply filters
-        const selType = filterTaskType ? filterTaskType.value.trim() : '';
-        const selChannel = filterTaskChannel ? filterTaskChannel.value.trim() : '';
-        const selStatus = filterTaskStatus ? filterTaskStatus.value.trim() : '';
-        const selYear = filterTaskYear ? filterTaskYear.value.trim() : '';
-        const selMonth = filterTaskMonth ? filterTaskMonth.value.trim() : '';
-        const selDate = filterTaskDate ? filterTaskDate.value.trim() : '';
-        const keyword = searchTask ? searchTask.value.trim().toLowerCase() : '';
-
-        const filtered = sortedList.filter(item => {
-            // Preset filter
-            if (currentTaskPreset === 'today' && item.date !== todayStr) return false;
-            if (currentTaskPreset === 'this-month') {
-                if (!item.date) return false;
-                const p = item.date.split('/');
-                if (p.length !== 3 || p[1] !== thisMonthStr || p[2] !== thisYearStr) return false;
-            }
-            if (currentTaskPreset === 'this-year') {
-                if (!item.date) return false;
-                const p = item.date.split('/');
-                if (p.length !== 3 || p[2] !== thisYearStr) return false;
-            }
-            if (currentTaskPreset === 'pending' && item.completed) return false;
-            if (currentTaskPreset === 'completed' && !item.completed) return false;
-
-            // Type filter
-            if (selType && item.supportType !== selType) return false;
-
-            // Channel filter (Remote vs Trực tiếp)
-            if (selChannel && (item.supportChannel || 'Remote') !== selChannel) return false;
-
-            // Status filter
-            if (selStatus === 'pending' && item.completed) return false;
-            if (selStatus === 'completed' && !item.completed) return false;
-
-            // Date / Month / Year filters
-            if (item.date) {
-                const parts = item.date.split('/');
-                if (parts.length === 3) {
-                    const d = parts[0], m = parts[1], y = parts[2];
-                    if (selYear && y !== selYear) return false;
-                    if (selMonth && m !== selMonth) return false;
-                }
-            }
-            if (selDate && item.date !== selDate) return false;
-
-            // Search keyword
-            if (keyword) {
-                const combined = [
-                    item.userId || '',
-                    item.userName || '',
-                    item.supportType || '',
-                    item.supportChannel || '',
-                    item.description || '',
-                    item.date || '',
-                    item.time || ''
-                ].join(' ').toLowerCase();
-                if (!combined.includes(keyword)) return false;
-            }
-
-            return true;
-        });
-
-        // Pagination
-        const totalItems = filtered.length;
-        const totalPages = Math.ceil(totalItems / itemsPerPageTask) || 1;
-        if (currentPageTask > totalPages) currentPageTask = totalPages;
-        if (currentPageTask < 1) currentPageTask = 1;
-
-        const startIndex = (currentPageTask - 1) * itemsPerPageTask;
-        const endIndex = Math.min(startIndex + itemsPerPageTask, totalItems);
-
-        const elStart = document.getElementById('pag-start-task');
-        const elEnd = document.getElementById('pag-end-task');
-        const elTotal = document.getElementById('pag-total-task');
-        const elCurrent = document.getElementById('pag-current-task');
-
-        if (elStart) elStart.innerText = totalItems > 0 ? startIndex + 1 : 0;
-        if (elEnd) elEnd.innerText = endIndex;
-        if (elTotal) elTotal.innerText = totalItems;
-        if (elCurrent) elCurrent.innerText = `Trang ${currentPageTask} / ${totalPages}`;
-
-        const btnPrev = document.getElementById('btn-prev-task');
-        const btnNext = document.getElementById('btn-next-task');
-        if (btnPrev) btnPrev.disabled = currentPageTask <= 1;
-        if (btnNext) btnNext.disabled = currentPageTask >= totalPages;
-
-        if (totalItems === 0) {
-            tbodyTask.innerHTML = `
-                <tr class="empty-row">
-                    <td colspan="8" class="text-center text-muted" style="padding: 32px 16px;">
-                        <i class="fa-solid fa-clipboard-list" style="font-size: 32px; opacity: 0.35; display: block; margin-bottom: 10px;"></i>
-                        Chưa có task hỗ trợ nào phù hợp với điều kiện hiển thị!
-                    </td>
-                </tr>
+        if (filtered.length === 0) {
+            noteMonthlyListEl.innerHTML = `
+                <div class="note-empty-state">
+                    <i class="fa-regular fa-note-sticky"></i>
+                    <p style="margin: 0 0 6px 0; font-weight: 600; color: var(--text-primary);">Chưa có ghi chú công việc nào!</p>
+                    <p style="margin: 0; font-size: 13px;">Chọn một ngày trên lịch phía trên và ghi lại các công việc bạn đã hoàn thành.</p>
+                </div>
             `;
             return;
         }
 
-        const pageItems = filtered.slice(startIndex, endIndex);
-        pageItems.forEach((task, idx) => {
-            const globalIndex = startIndex + idx + 1;
-            const tr = document.createElement('tr');
+        const showMonthHeaders = scope !== 'month';
+        let lastMonthKey = '';
+        let html = '';
 
-            // Support Type Badge
-            let typeBadge = '';
-            if (task.supportType === 'Phần cứng') {
-                typeBadge = `<span class="task-type-badge badge-type-hardware"><i class="fa-solid fa-microchip"></i> Phần cứng</span>`;
-            } else if (task.supportType === 'Phần mềm') {
-                typeBadge = `<span class="task-type-badge badge-type-software"><i class="fa-solid fa-laptop-code"></i> Phần mềm</span>`;
-            } else if (task.supportType === 'Hỗ trợ phòng họp') {
-                typeBadge = `<span class="task-type-badge badge-type-meeting"><i class="fa-solid fa-people-roof"></i> Hỗ trợ phòng họp</span>`;
-            } else {
-                typeBadge = `<span class="task-type-badge badge-type-other"><i class="fa-solid fa-screwdriver-wrench"></i> ${escapeHtml(task.supportType || 'Khác')}</span>`;
-            }
-
-            // Support Channel Badge (Remote vs Trực tiếp)
-            const channelVal = task.supportChannel || 'Remote';
-            let channelBadge = '';
-            if (channelVal === 'Trực tiếp') {
-                channelBadge = `<span class="task-channel-badge badge-channel-onsite"><i class="fa-solid fa-handshake"></i> Trực tiếp</span>`;
-            } else {
-                channelBadge = `<span class="task-channel-badge badge-channel-remote"><i class="fa-solid fa-network-wired"></i> Remote</span>`;
-            }
-
-            // User Info
-            let userDisplay = '<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">Chưa gán ID</span>';
-            if (task.userId) {
-                userDisplay = `
-                    <div class="task-user-box">
-                        <span class="task-uid-pill"><i class="fa-solid fa-id-badge"></i> ${escapeHtml(task.userId)}</span>
-                        ${task.userName ? `<span class="task-uname-text"><i class="fa-regular fa-user"></i> ${escapeHtml(task.userName)}</span>` : ''}
+        filtered.forEach(item => {
+            const monthKey = item.noteDate.slice(0, 7);
+            if (showMonthHeaders && monthKey !== lastMonthKey) {
+                lastMonthKey = monthKey;
+                const [y, m] = monthKey.split('-');
+                const monthTotal = filtered.filter(x => x.noteDate.startsWith(monthKey)).length;
+                html += `
+                    <div class="note-month-group-header">
+                        <span><i class="fa-regular fa-calendar"></i> Tháng ${parseInt(m, 10)} / ${y}</span>
+                        <span>${monthTotal} ngày</span>
                     </div>
                 `;
-            } else if (task.userName) {
-                userDisplay = `<span class="task-uname-text"><i class="fa-regular fa-user"></i> ${escapeHtml(task.userName)}</span>`;
             }
 
-            // Time & Date Display
-            const timeDisplay = `
-                <div style="display: flex; flex-direction: column; gap: 3px;">
-                    <span class="task-time-badge"><i class="fa-regular fa-clock"></i> ${escapeHtml(task.time || '—')}</span>
-                    <span class="task-date-badge"><i class="fa-regular fa-calendar"></i> ${escapeHtml(task.date || '—')}</span>
-                </div>
-            `;
+            const dt = parseLocalISO(item.noteDate);
+            const dayNum = String(dt.getDate()).padStart(2, '0');
+            const monthNum = dt.getMonth() + 1;
+            const weekdayStr = VI_WEEKDAYS_SHORT[dt.getDay()];
+            const isSelected = item.noteDate === noteSelectedDate;
+            const updatedStr = formatNoteTimestamp(item.updatedAt || item.createdAt);
 
-            // Toggle Switch HTML
-            const switchHtml = `
-                <div class="task-toggle-wrapper">
-                    <label class="task-switch" title="Gạt để chuyển trạng thái Hoàn thành / Chưa hoàn thành">
-                        <input type="checkbox" class="task-status-toggle" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
-                        <span class="task-slider"></span>
-                    </label>
-                    <span class="task-status-pill ${task.completed ? 'is-completed' : 'is-pending'}" id="status-pill-${task.id}" data-id="${task.id}" style="cursor: pointer;" title="Nhấn để chuyển trạng thái Hoàn thành / Chưa hoàn thành">
-                        ${task.completed ? '<i class="fa-solid fa-circle-check"></i> Đã hoàn thành' : '<i class="fa-solid fa-clock"></i> Chưa hoàn thành'}
-                    </span>
-                </div>
-            `;
-
-            tr.innerHTML = `
-                <td class="text-center"><span class="task-stt-badge">${globalIndex}</span></td>
-                <td>${userDisplay}</td>
-                <td>${typeBadge}</td>
-                <td>${channelBadge}</td>
-                <td>
-                    <div style="white-space: pre-wrap; word-break: break-word; font-size: 13.5px; line-height: 1.55; color: var(--text-primary); max-width: 480px;">${escapeHtml(task.description || '')}</div>
-                </td>
-                <td>${timeDisplay}</td>
-                <td class="text-center">${switchHtml}</td>
-                <td class="text-center">
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                        <button type="button" class="btn-task-action btn-task-edit btn-edit-task" data-id="${task.id}" title="Chỉnh sửa task">
-                            <i class="fa-solid fa-pen-to-square"></i> <span>Sửa</span>
+            html += `
+                <div class="note-item-card ${isSelected ? 'is-selected-card' : ''}" data-note-date="${escapeHTML(item.noteDate)}">
+                    <div class="note-item-date-box">
+                        <span class="note-item-day">${dayNum}</span>
+                        <span class="note-item-month">Thg ${monthNum}/${dt.getFullYear()}</span>
+                        <span class="note-item-weekday">${weekdayStr}</span>
+                    </div>
+                    <div class="note-item-body">
+                        ${item.title ? `<h4 class="note-item-title">${escapeHTML(item.title)}</h4>` : ''}
+                        <div class="note-item-content">${escapeHTML(item.content || '')}</div>
+                        ${updatedStr ? `<div class="note-item-meta"><i class="fa-regular fa-clock"></i> Cập nhật: ${escapeHTML(updatedStr)}</div>` : ''}
+                    </div>
+                    <div class="note-item-actions">
+                        <button type="button" class="btn-icon btn-edit btn-edit-note-card" data-date="${escapeHTML(item.noteDate)}" title="Chỉnh sửa ghi chú ngày này">
+                            <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button type="button" class="btn-task-action btn-task-delete btn-delete-task" data-id="${task.id}" title="Xóa task">
+                        <button type="button" class="btn-icon btn-delete btn-delete-note-card" data-date="${escapeHTML(item.noteDate)}" title="Xóa ghi chú ngày này">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
-                </td>
+                </div>
             `;
-
-            tbodyTask.appendChild(tr);
         });
 
-        // Event listeners for toggle switches and status pills (click switch OR pill toggles immediately)
-        tbodyTask.querySelectorAll('.task-toggle-wrapper').forEach(wrapper => {
-            const toggle = wrapper.querySelector('.task-status-toggle');
-            const pill = wrapper.querySelector('.task-status-pill');
-            const switchLabel = wrapper.querySelector('.task-switch');
-            if (!toggle) return;
-            const taskId = toggle.getAttribute('data-id');
+        noteMonthlyListEl.innerHTML = html;
+    }
 
-            // 1. Direct change on checkbox toggle
-            toggle.addEventListener('change', function(e) {
-                e.stopPropagation();
-                if (!requirePermission('canEdit', 'thay đổi trạng thái task')) {
-                    this.checked = !this.checked;
+    function renderWorkNotes(reloadEditor = false) {
+        if (reloadEditor || !noteIsDirty) {
+            loadNoteIntoEditor(noteSelectedDate);
+        }
+        renderNoteMonthStrip();
+        renderNoteCalendar();
+        renderMonthlyNotesList();
+    }
+
+    function selectWorkNoteDate(isoDate, scrollEditor = false) {
+        if (!isoDate) return;
+        loadNoteIntoEditor(isoDate);
+        renderNoteMonthStrip();
+        renderNoteCalendar();
+        renderMonthlyNotesList();
+        if (scrollEditor && noteContentInput) {
+            noteContentInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            noteContentInput.focus();
+        }
+    }
+
+    function focusTodayWorkNote() {
+        selectWorkNoteDate(getLocalTodayISO(), true);
+    }
+
+    async function saveCurrentWorkNote() {
+        const content = noteContentInput ? noteContentInput.value.trim() : '';
+        const title = noteTitleInput ? noteTitleInput.value.trim() : '';
+        if (!content) {
+            showToast('Thiếu nội dung', 'Vui lòng nhập nội dung công việc đã làm trước khi lưu!', 'warning');
+            if (noteContentInput) noteContentInput.focus();
+            return;
+        }
+
+        const existingIndex = noteList.findIndex(n => n.noteDate === noteSelectedDate);
+        const isUpdate = existingIndex !== -1;
+
+        if (isUpdate) {
+            if (!requirePermission('canEdit', 'chỉnh sửa ghi chú công việc')) return;
+        } else {
+            if (!requirePermission('canAdd', 'thêm ghi chú công việc')) return;
+        }
+
+        const nowISO = new Date().toISOString();
+        const noteObj = {
+            id: isUpdate ? noteList[existingIndex].id : `local-note-${Date.now()}`,
+            noteDate: noteSelectedDate,
+            title,
+            content,
+            createdAt: isUpdate ? (noteList[existingIndex].createdAt || nowISO) : nowISO,
+            updatedAt: nowISO
+        };
+
+        if (isUpdate) {
+            noteList[existingIndex] = noteObj;
+        } else {
+            noteList.unshift(noteObj);
+        }
+
+        noteIsDirty = false;
+        saveWorkNotesToLocalStorage();
+        renderWorkNotes(true);
+
+        if (supabaseClient) {
+            try {
+                const dbData = mappers.workNotes.toDB(noteObj);
+                const { data, error } = await supabaseClient
+                    .from('work_notes')
+                    .upsert([dbData], { onConflict: 'note_date' })
+                    .select();
+                if (error) {
+                    console.warn("Supabase upsert error for 'work_notes' (saved locally):", error);
+                    showToast('Đã lưu cục bộ', 'Đã lưu ghi chú trên trình duyệt (chưa đồng bộ được lên Supabase).', 'warning');
                     return;
                 }
-                toggleTaskStatus(taskId, this.checked);
-            });
-
-            // 2. Direct click on switch container (ensures click works even if change event was swallowed)
-            if (switchLabel) {
-                switchLabel.addEventListener('click', function(e) {
-                    if (e.target === toggle) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!requirePermission('canEdit', 'thay đổi trạng thái task')) return;
-                    const item = (taskList || []).find(t => String(t.id) === String(taskId));
-                    const nextStatus = item ? !item.completed : !toggle.checked;
-                    toggleTaskStatus(taskId, nextStatus);
-                });
+                if (data && data[0]) {
+                    const synced = mappers.workNotes.fromDB(data[0]);
+                    const idx = noteList.findIndex(n => n.noteDate === synced.noteDate);
+                    if (idx !== -1) noteList[idx] = synced;
+                    saveWorkNotesToLocalStorage();
+                    renderWorkNotes(true);
+                }
+            } catch (err) {
+                console.warn("Supabase upsert catch for 'work_notes':", err);
             }
+        }
 
-            // 3. Click on the status pill badge
-            if (pill) {
-                pill.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!requirePermission('canEdit', 'thay đổi trạng thái task')) return;
-                    const item = (taskList || []).find(t => String(t.id) === String(taskId));
-                    const nextStatus = item ? !item.completed : !toggle.checked;
-                    toggleTaskStatus(taskId, nextStatus);
-                });
-            }
-        });
-
-        // Event listeners for edit buttons
-        tbodyTask.querySelectorAll('.btn-task-edit, .btn-edit-task').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const taskId = this.getAttribute('data-id');
-                editTask(taskId);
-            });
-        });
-
-        // Event listeners for delete buttons
-        tbodyTask.querySelectorAll('.btn-task-delete, .btn-delete-task').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const taskId = this.getAttribute('data-id');
-                deleteTask(taskId);
-            });
-        });
+        showToast('Thành công', `Đã lưu ghi chú công việc ngày ${formatVietnameseFullDate(noteSelectedDate)}!`, 'success');
     }
 
-    function toggleTaskStatus(taskId, isCompleted) {
-        const item = (taskList || []).find(t => String(t.id) === String(taskId));
-        if (!item) return;
+    async function deleteWorkNoteByDate(isoDate) {
+        if (!requirePermission('canDelete', 'xóa ghi chú công việc')) return;
+        const idx = noteList.findIndex(n => n.noteDate === isoDate);
+        if (idx === -1) return;
 
-        item.completed = (typeof isCompleted === 'boolean') ? isCompleted : !item.completed;
-        item.updatedAt = new Date().toISOString();
-        saveTaskToLocalStorage();
+        if (!confirm(`Bạn có chắc muốn xóa ghi chú ngày ${formatVietnameseFullDate(isoDate)} không?`)) return;
 
-        // 1. Immediately re-render entire task table and metrics in real-time so changes reflect instantly without F5
-        renderTask();
+        noteList.splice(idx, 1);
+        saveWorkNotesToLocalStorage();
 
-        // 2. Sync with Supabase asynchronously in background
         if (supabaseClient) {
-            supabaseClient.from('tasks').update({
-                completed: item.completed,
-                updated_at: new Date().toISOString()
-            }).eq('id', item.id).then(({ error }) => {
-                if (error) console.warn("Supabase update error for 'tasks' (saved locally):", error);
-            }).catch(err => {
-                console.warn("Supabase update catch for 'tasks':", err);
-            });
-        }
-
-        if (item.completed) {
-            showToast('Thành công', 'Đã đánh dấu task là Đã hoàn thành!', 'success');
-        } else {
-            showToast('Cập nhật', 'Đã chuyển task về Chưa hoàn thành!', 'info');
-        }
-    }
-
-    function editTask(taskId) {
-        if (!requirePermission('canEdit', 'chỉnh sửa thông tin task hỗ trợ')) return;
-        const item = (taskList || []).find(t => String(t.id) === String(taskId));
-        if (!item) return;
-
-        showTabFormOnly('tab-task');
-        if (editIndexTask) editIndexTask.value = taskId;
-        if (taskUserIdInput) taskUserIdInput.value = item.userId || '';
-        if (taskUserNameInput) taskUserNameInput.value = item.userName || '';
-        if (taskTypeSelect) taskTypeSelect.value = item.supportType || 'Phần cứng';
-        if (taskChannelSelect) taskChannelSelect.value = item.supportChannel || 'Remote';
-        if (taskDescInput) taskDescInput.value = item.description || '';
-        if (taskTimeInput) taskTimeInput.value = item.time || '';
-        if (taskDateInput) taskDateInput.value = item.date || '';
-
-        syncTaskTypeCards(item.supportType || 'Phần cứng');
-        syncTaskChannelCards(item.supportChannel || 'Remote');
-
-        if (groupTaskStatusEdit) groupTaskStatusEdit.style.display = 'block';
-        if (taskCompletedForm) taskCompletedForm.checked = !!item.completed;
-        updateFormStatusLabel(!!item.completed);
-
-        if (titleFormTask) titleFormTask.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Cập Nhật Task Hỗ Trợ';
-        if (btnSaveTask) btnSaveTask.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Cập Nhật Task';
-
-        checkTaskUserHint();
-        document.querySelector('.tab-container')?.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteTask(taskId) {
-        if (!requirePermission('canDelete', 'xóa task hỗ trợ')) return;
-        const itemIndex = (taskList || []).findIndex(t => String(t.id) === String(taskId));
-        if (itemIndex === -1) return;
-        const item = taskList[itemIndex];
-
-        if (confirm(`Bạn có chắc chắn muốn xóa task hỗ trợ: "${(item.description || '').substring(0, 50)}..." không?`)) {
-            taskList.splice(itemIndex, 1);
-            saveTaskToLocalStorage();
-
-            if (supabaseClient) {
-                supabaseClient.from('tasks').delete().eq('id', item.id).then(({ error }) => {
-                    if (error) console.warn("Supabase delete error for 'tasks' (deleted locally):", error);
-                }).catch(err => {
-                    console.warn("Supabase delete catch for 'tasks':", err);
-                });
-            }
-
-            renderTask();
-            showToast('Đã xóa', 'Xóa task hỗ trợ thành công!', 'warning');
-            if (editIndexTask && editIndexTask.value === String(taskId)) {
-                resetFormTask();
+            try {
+                const { error } = await supabaseClient.from('work_notes').delete().eq('note_date', isoDate);
+                if (error) console.warn("Supabase delete error for 'work_notes':", error);
+            } catch (err) {
+                console.warn("Supabase delete catch for 'work_notes':", err);
             }
         }
+
+        if (noteSelectedDate === isoDate) {
+            noteIsDirty = false;
+            loadNoteIntoEditor(isoDate);
+        }
+        renderNoteMonthStrip();
+        renderNoteCalendar();
+        renderMonthlyNotesList();
+        showToast('Đã xóa', `Đã xóa ghi chú ngày ${formatVietnameseFullDate(isoDate)}.`, 'info');
     }
 
-    function resetFormTask() {
-        if (editIndexTask) editIndexTask.value = '';
-        if (formTask) formTask.reset();
-        if (taskUserNameInput) taskUserNameInput.value = '';
-        if (groupTaskStatusEdit) groupTaskStatusEdit.style.display = 'none';
-        if (taskCompletedForm) taskCompletedForm.checked = false;
-        updateFormStatusLabel(false);
-        syncTaskTypeCards('Phần mềm');
-        syncTaskChannelCards('Remote');
-        if (taskUserHint) taskUserHint.style.display = 'none';
-
-        if (titleFormTask) titleFormTask.innerHTML = '<i class="fa-solid fa-list-check"></i> Thêm Task Hỗ Trợ Mới';
-        if (btnSaveTask) btnSaveTask.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu Task Hỗ Trợ';
-
-        // Auto fill current time and today's date
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mo = String(now.getMonth() + 1).padStart(2, '0');
-        const yyyy = now.getFullYear();
-
-        if (taskTimeInput) taskTimeInput.value = `${hh}:${mm}`;
-        if (taskDateInput) taskDateInput.value = `${dd}/${mo}/${yyyy}`;
-
-        showTabTableOnly('tab-task');
-    }
-
-    if (btnCancelTask) btnCancelTask.addEventListener('click', resetFormTask);
-
-    if (btnOpenAddTask) {
-        btnOpenAddTask.addEventListener('click', () => {
-            if (!requirePermission('canAdd', 'thêm mới task hỗ trợ')) return;
-            resetFormTask();
-            showTabFormOnly('tab-task');
-            if (taskUserIdInput) taskUserIdInput.focus();
-        });
-    }
-
-    if (formTask) {
-        formTask.addEventListener('submit', (e) => {
+    // Event bindings for Work Notes
+    if (formWorkNote) {
+        formWorkNote.addEventListener('submit', (e) => {
             e.preventDefault();
-
-            const isEdit = editIndexTask && editIndexTask.value !== '';
-            if (isEdit) {
-                if (!requirePermission('canEdit', 'cập nhật task hỗ trợ')) return;
-            } else {
-                if (!requirePermission('canAdd', 'thêm mới task hỗ trợ')) return;
-            }
-
-            const rawDate = taskDateInput ? taskDateInput.value.trim() : '';
-            if (rawDate) {
-                const parsedDate = parseEmployeeDate(rawDate, 'Ngày hỗ trợ');
-                if (parsedDate === null) return;
-            }
-
-            const rawTime = taskTimeInput ? taskTimeInput.value.trim() : '';
-            const rawUserId = taskUserIdInput ? taskUserIdInput.value.trim() : '';
-            const rawType = taskTypeSelect ? taskTypeSelect.value : 'Khác';
-            const rawChannel = taskChannelSelect ? taskChannelSelect.value : 'Remote';
-            const rawDesc = taskDescInput ? taskDescInput.value.trim() : '';
-
-            // Check if userId matches employee
-            let resolvedUserName = taskUserNameInput ? taskUserNameInput.value.trim() : '';
-            if (rawUserId) {
-                const matched = (thietBiList || []).find(emp => 
-                    (emp.userId && emp.userId.trim().toLowerCase() === rawUserId.toLowerCase()) ||
-                    (emp.userName && emp.userName.trim().toLowerCase() === rawUserId.toLowerCase())
-                );
-                if (matched && !resolvedUserName) {
-                    resolvedUserName = matched.userName;
-                }
-            }
-
-            if (isEdit) {
-                const taskId = editIndexTask.value;
-                const idx = (taskList || []).findIndex(t => String(t.id) === String(taskId));
-                if (idx !== -1) {
-                    const oldItem = taskList[idx];
-                    const updatedItem = {
-                        ...oldItem,
-                        userId: rawUserId,
-                        userName: resolvedUserName,
-                        supportType: rawType,
-                        supportChannel: rawChannel,
-                        description: rawDesc,
-                        time: rawTime,
-                        date: rawDate,
-                        completed: taskCompletedForm ? !!taskCompletedForm.checked : oldItem.completed,
-                        updatedAt: new Date().toISOString()
-                    };
-                    taskList[idx] = updatedItem;
-                    saveTaskToLocalStorage();
-
-                    if (supabaseClient) {
-                        const dbData = mappers.tasks.toDB(updatedItem);
-                        supabaseClient.from('tasks').update(dbData).eq('id', oldItem.id).then(({ error }) => {
-                            if (error) console.warn("Supabase update error for 'tasks' (saved locally):", error);
-                        }).catch(err => {
-                            console.warn("Supabase update catch for 'tasks':", err);
-                        });
-                    }
-
-                    showToast('Thành công', 'Đã cập nhật thông tin task hỗ trợ!');
-                    resetFormTask();
-                }
-            } else {
-                const newItem = {
-                    id: Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-                    userId: rawUserId,
-                    userName: resolvedUserName,
-                    supportType: rawType,
-                    supportChannel: rawChannel,
-                    description: rawDesc,
-                    time: rawTime,
-                    date: rawDate,
-                    completed: false, // Công việc mới chưa hoàn thành như yêu cầu
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                };
-
-                // Local save first
-                taskList.unshift(newItem);
-                saveTaskToLocalStorage();
-
-                if (supabaseClient) {
-                    const dbData = mappers.tasks.toDB(newItem);
-                    supabaseClient.from('tasks').insert([dbData]).select().then(({ data, error }) => {
-                        if (error) {
-                            console.warn("Supabase insert error for 'tasks' (saved locally):", error);
-                        } else if (data && data[0]) {
-                            newItem.id = data[0].id;
-                            saveTaskToLocalStorage();
-                        }
-                    }).catch(err => {
-                        console.warn("Supabase insert catch for 'tasks':", err);
-                    });
-                }
-
-                showToast('Thành công', 'Đã thêm task hỗ trợ mới thành công!');
-                resetFormTask();
-            }
-
-            renderTask();
+            saveCurrentWorkNote();
         });
     }
 
-    // Pagination buttons for Task
-    const btnPrevTask = document.getElementById('btn-prev-task');
-    const btnNextTask = document.getElementById('btn-next-task');
-
-    if (btnPrevTask) {
-        btnPrevTask.addEventListener('click', () => {
-            if (currentPageTask > 1) {
-                currentPageTask--;
-                renderTask();
+    if (noteTitleInput) {
+        noteTitleInput.addEventListener('input', () => {
+            noteIsDirty = true;
+            setNoteStatusPill('dirty');
+        });
+        noteTitleInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                saveCurrentWorkNote();
             }
         });
     }
 
-    if (btnNextTask) {
-        btnNextTask.addEventListener('click', () => {
-            currentPageTask++;
-            renderTask();
+    if (noteContentInput) {
+        noteContentInput.addEventListener('input', () => {
+            noteIsDirty = true;
+            setNoteStatusPill('dirty');
+        });
+        noteContentInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                saveCurrentWorkNote();
+            }
         });
     }
+
+    if (btnDeleteNote) {
+        btnDeleteNote.addEventListener('click', () => deleteWorkNoteByDate(noteSelectedDate));
+    }
+
+    // Quick insert buttons
+    document.querySelectorAll('#tab-note .note-chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (!noteContentInput) return;
+            const token = btn.getAttribute('data-insert');
+            let textToInsert = token;
+            if (token === 'time') {
+                const now = new Date();
+                textToInsert = `- ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}: `;
+            }
+            const start = noteContentInput.selectionStart ?? noteContentInput.value.length;
+            const end = noteContentInput.selectionEnd ?? noteContentInput.value.length;
+            const before = noteContentInput.value.slice(0, start);
+            const after = noteContentInput.value.slice(end);
+            const prefix = (before.length > 0 && !before.endsWith('\n')) ? '\n' : '';
+            noteContentInput.value = before + prefix + textToInsert + after;
+            const caret = before.length + prefix.length + textToInsert.length;
+            noteContentInput.focus();
+            noteContentInput.setSelectionRange(caret, caret);
+            noteIsDirty = true;
+            setNoteStatusPill('dirty');
+        });
+    });
+
+    // Year, Month, Day navigation
+    const btnNotePrevYear = document.getElementById('btn-note-prev-year');
+    const btnNoteNextYear = document.getElementById('btn-note-next-year');
+    const btnNotePrevMonth = document.getElementById('btn-note-prev-month');
+    const btnNoteNextMonth = document.getElementById('btn-note-next-month');
+    const btnNotePrevDay = document.getElementById('btn-note-prev-day');
+    const btnNoteNextDay = document.getElementById('btn-note-next-day');
+    const btnNoteToday = document.getElementById('btn-note-today');
+
+    if (btnNotePrevYear) {
+        btnNotePrevYear.addEventListener('click', () => {
+            noteViewYear--;
+            renderNoteMonthStrip();
+            renderNoteCalendar();
+            renderMonthlyNotesList();
+        });
+    }
+    if (btnNoteNextYear) {
+        btnNoteNextYear.addEventListener('click', () => {
+            noteViewYear++;
+            renderNoteMonthStrip();
+            renderNoteCalendar();
+            renderMonthlyNotesList();
+        });
+    }
+    if (btnNotePrevMonth) {
+        btnNotePrevMonth.addEventListener('click', () => {
+            noteViewMonth--;
+            if (noteViewMonth < 1) { noteViewMonth = 12; noteViewYear--; }
+            renderNoteMonthStrip();
+            renderNoteCalendar();
+            renderMonthlyNotesList();
+        });
+    }
+    if (btnNoteNextMonth) {
+        btnNoteNextMonth.addEventListener('click', () => {
+            noteViewMonth++;
+            if (noteViewMonth > 12) { noteViewMonth = 1; noteViewYear++; }
+            renderNoteMonthStrip();
+            renderNoteCalendar();
+            renderMonthlyNotesList();
+        });
+    }
+    if (btnNotePrevDay) {
+        btnNotePrevDay.addEventListener('click', () => {
+            const dt = parseLocalISO(noteSelectedDate);
+            dt.setDate(dt.getDate() - 1);
+            selectWorkNoteDate(dateObjToISO(dt));
+        });
+    }
+    if (btnNoteNextDay) {
+        btnNoteNextDay.addEventListener('click', () => {
+            const dt = parseLocalISO(noteSelectedDate);
+            dt.setDate(dt.getDate() + 1);
+            selectWorkNoteDate(dateObjToISO(dt));
+        });
+    }
+    if (btnNoteToday) {
+        btnNoteToday.addEventListener('click', () => selectWorkNoteDate(getLocalTodayISO()));
+    }
+    if (noteDatePicker) {
+        noteDatePicker.addEventListener('change', () => {
+            if (noteDatePicker.value) selectWorkNoteDate(noteDatePicker.value);
+        });
+    }
+    if (noteMonthsStrip) {
+        noteMonthsStrip.addEventListener('click', (e) => {
+            const pill = e.target.closest('.note-month-pill');
+            if (!pill) return;
+            const m = parseInt(pill.getAttribute('data-month'), 10);
+            if (m >= 1 && m <= 12) {
+                noteViewMonth = m;
+                renderNoteMonthStrip();
+                renderNoteCalendar();
+                renderMonthlyNotesList();
+            }
+        });
+    }
+    if (noteCalendarDays) {
+        noteCalendarDays.addEventListener('click', (e) => {
+            const cell = e.target.closest('.note-day-cell[data-date]');
+            if (!cell) return;
+            const iso = cell.getAttribute('data-date');
+            if (iso) selectWorkNoteDate(iso);
+        });
+    }
+    if (noteViewScope) {
+        noteViewScope.addEventListener('change', () => renderMonthlyNotesList());
+    }
+    if (searchNoteInput) {
+        searchNoteInput.addEventListener('input', () => renderMonthlyNotesList());
+    }
+    if (noteMonthlyListEl) {
+        noteMonthlyListEl.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.btn-edit-note-card');
+            if (editBtn) {
+                selectWorkNoteDate(editBtn.getAttribute('data-date'), true);
+                return;
+            }
+            const delBtn = e.target.closest('.btn-delete-note-card');
+            if (delBtn) {
+                deleteWorkNoteByDate(delBtn.getAttribute('data-date'));
+            }
+        });
+    }
+
+    // Initial paint of Note view with local data
+    renderWorkNotes(true);
 
     // =========================================================================
     // 9.2. SAO LƯU & KHÔI PHỤC DỮ LIỆU (IMPORT & EXPORT DATABASE)
@@ -10939,7 +10617,7 @@ async function startApp() {
                 cameras: cameraList || [],
                 tips: tipsList || [],
                 giaHan: giaHanList || [],
-                tasks: taskList || [],
+                workNotes: noteList || [],
                 khoThietBi: khoList || [],
                 rbacConfig: rbacConfig || null
             };
@@ -11008,14 +10686,10 @@ async function startApp() {
             const khoKeys = ["code", "name", "quantity", "reason", "dateStored"];
             zip.file("8_Danh_sach_kho_thiet_bi.csv", convertToCSV(khoList, khoHeaders, khoKeys));
 
-            // 9. Task
-            const taskHeaders = ["ID nhân viên", "Tên nhân sự", "Loại hỗ trợ", "Mô tả", "Giờ hỗ trợ", "Ngày hỗ trợ", "Trạng thái"];
-            const taskKeys = ["userId", "userName", "supportType", "description", "time", "date", "statusText"];
-            const taskExportData = (taskList || []).map(t => ({
-                ...t,
-                statusText: t.completed ? 'Đã hoàn thành' : 'Chưa hoàn thành'
-            }));
-            zip.file("9_Danh_sach_task_ho_tro.csv", convertToCSV(taskExportData, taskHeaders, taskKeys));
+            // 9. Work Notes
+            const noteHeaders = ["Ngày", "Tiêu đề", "Nội dung công việc", "Cập nhật lần cuối"];
+            const noteKeys = ["noteDate", "title", "content", "updatedAt"];
+            zip.file("9_Danh_sach_ghi_chu_cong_viec.csv", convertToCSV(noteList || [], noteHeaders, noteKeys));
 
             showToast('Đang xử lý', 'Đang tạo file ZIP chứa các báo cáo...', 'info');
 
@@ -11242,9 +10916,9 @@ async function startApp() {
             giaHanList.length = 0;
             giaHanList.push(...data.giaHan);
         }
-        if (data.tasks) {
-            taskList.length = 0;
-            taskList.push(...data.tasks);
+        if (data.workNotes) {
+            noteList.length = 0;
+            noteList.push(...data.workNotes);
         }
         if (data.khoThietBi) {
             khoList.length = 0;
@@ -11259,7 +10933,7 @@ async function startApp() {
 
         // 2. Save local storage for fallback
         saveGiaHanToLocalStorage();
-        saveTaskToLocalStorage();
+        saveWorkNotesToLocalStorage();
         saveToLocalStorageFallback('kho_thiet_bi', khoList);
 
         // 3. Synchronize with Supabase database
@@ -11303,7 +10977,7 @@ async function startApp() {
                 await restoreTable('camera', cameraList, mappers.camera);
                 await restoreTable('tips', tipsList, mappers.tips);
                 await restoreTable('gia_han', giaHanList, mappers.giaHan);
-                await restoreTable('tasks', taskList, mappers.tasks);
+                await restoreTable('work_notes', noteList, mappers.workNotes);
                 await restoreTable('kho_thiet_bi', khoList, mappers.khoThietBi);
             } catch (supabaseErr) {
                 console.warn("Supabase restore warning:", supabaseErr);
@@ -11318,7 +10992,7 @@ async function startApp() {
         renderCamera();
         renderTips();
         renderGiaHan();
-        renderTask();
+        renderWorkNotes(true);
         renderKho();
 
         // 4. Re-render UI
@@ -11536,24 +11210,14 @@ async function startApp() {
                 console.warn("Fetch gia_han failed, loading fallback:", err);
                 loadFromLocalStorageFallback('gia_han', giaHanList, renderGiaHan);
             }),
-            supabaseClient.from('tasks').select('*').then(({ data, error }) => {
+            supabaseClient.from('work_notes').select('*').order('note_date', { ascending: false }).then(({ data, error }) => {
                 if (error) throw error;
-                taskList = (data || []).map(mappers.tasks.fromDB);
-                saveToLocalStorageFallback('tasks', taskList);
-                saveTaskToLocalStorage();
-                renderTask();
+                noteList = (data || []).map(mappers.workNotes.fromDB);
+                saveWorkNotesToLocalStorage();
+                renderWorkNotes(true);
             }).catch(err => {
-                console.warn("Fetch tasks failed, loading fallback:", err);
-                loadFromLocalStorageFallback('tasks', taskList, renderTask);
-                if (!taskList || taskList.length === 0) {
-                    try {
-                        const localTasks = localStorage.getItem('tasks_list');
-                        if (localTasks) {
-                            taskList = JSON.parse(localTasks);
-                            renderTask();
-                        }
-                    } catch (e) {}
-                }
+                console.warn("Fetch work_notes failed, loading fallback:", err);
+                loadFromLocalStorageFallback('work_notes', noteList, () => renderWorkNotes(true));
             }),
             supabaseClient.from('kho_thiet_bi').select('*').then(({ data, error }) => {
                 if (error) throw error;
@@ -11592,7 +11256,6 @@ async function startApp() {
             initCustomAutocompletes();
             initShiftEnterInputs();
             renderDashboard();
-            renderTask();
         } catch (err) {
             console.error('Initial load failed:', err);
             const errorDetails = err.message || err.details || (typeof err === 'object' ? JSON.stringify(err) : err);
@@ -11618,7 +11281,7 @@ async function startApp() {
         'tab-camera': 'Thông tin Camera',
         'tab-tips': 'Tip & Trick',
         'tab-gia-han': 'Gia hạn Bản quyền',
-        'tab-task': 'Task'
+        'tab-note': 'Note'
     };
 
     // Supabase is the only source of truth for RBAC.
@@ -11802,7 +11465,7 @@ async function startApp() {
             'add-camera': 'tab-camera',
             'add-tips': 'tab-tips',
             'add-gia-han': 'tab-gia-han',
-            'add-task': 'tab-task'
+            'add-note': 'tab-note'
         };
         document.querySelectorAll('#modal-add-info-options .option-add-card, #modal-add-info-options .add-info-option-item').forEach(opt => {
             const act = opt.getAttribute('data-action');
@@ -13117,7 +12780,7 @@ async function startApp() {
             if (loginScreen) loginScreen.classList.add('hidden');
             if (appContainer) appContainer.classList.remove('hidden');
             const activeTab = localStorage.getItem('erg_asset_active_tab');
-            switchToTab(activeTab && canAccessTab(activeTab) ? activeTab : getFirstAllowedTab());
+            switchToTab(activeTab && document.getElementById(activeTab) && canAccessTab(activeTab) ? activeTab : getFirstAllowedTab());
             initApp();
         } catch (err) {
             currentUserPerm = null;
