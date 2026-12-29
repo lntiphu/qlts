@@ -9923,14 +9923,12 @@ async function startApp() {
     // =========================================================================
     const noteYearLabel = document.getElementById('note-current-year-label');
     const noteMonthCountPill = document.getElementById('note-month-count-pill');
-    const noteMonthsStrip = document.getElementById('note-months-strip');
     const noteCalendarTitle = document.getElementById('note-calendar-title');
     const noteCalendarDays = document.getElementById('note-calendar-days');
     const noteEditorDateTitle = document.getElementById('note-editor-date-title');
     const noteDatePicker = document.getElementById('note-date-picker');
     const noteStatusPill = document.getElementById('note-status-pill');
     const formWorkNote = document.getElementById('form-work-note');
-    const noteTitleInput = document.getElementById('note-title');
     const noteContentInput = document.getElementById('note-content');
     const noteUpdatedMeta = document.getElementById('note-updated-meta');
     const btnDeleteNote = document.getElementById('btn-delete-note');
@@ -10037,12 +10035,12 @@ async function startApp() {
         if (noteDatePicker) noteDatePicker.value = isoDate;
 
         const existing = getNoteByDate(isoDate);
-        if (noteTitleInput) noteTitleInput.value = existing ? (existing.title || '') : '';
         if (noteContentInput) noteContentInput.value = existing ? (existing.content || '') : '';
 
         if (existing) {
             setNoteStatusPill('saved');
             if (btnDeleteNote) btnDeleteNote.classList.remove('hidden');
+            if (btnSaveNote) btnSaveNote.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Cập Nhật Ghi Chú`;
             if (noteUpdatedMeta) {
                 const ts = formatNoteTimestamp(existing.updatedAt || existing.createdAt);
                 noteUpdatedMeta.innerHTML = ts
@@ -10052,43 +10050,21 @@ async function startApp() {
         } else {
             setNoteStatusPill('new');
             if (btnDeleteNote) btnDeleteNote.classList.add('hidden');
+            if (btnSaveNote) btnSaveNote.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Lưu Ghi Chú`;
             if (noteUpdatedMeta) {
                 noteUpdatedMeta.innerHTML = `<i class="fa-regular fa-keyboard"></i> Nhấn <strong>Ctrl + S</strong> để lưu nhanh`;
             }
         }
     }
 
-    function renderNoteMonthStrip() {
-        if (!noteMonthsStrip) return;
+    function renderNoteMonthSummary() {
         if (noteYearLabel) noteYearLabel.textContent = String(noteViewYear);
 
-        const monthCounts = Array(13).fill(0);
-        noteList.forEach(n => {
-            if (!n.noteDate) return;
-            const y = parseInt(n.noteDate.slice(0, 4), 10);
-            const m = parseInt(n.noteDate.slice(5, 7), 10);
-            if (y === noteViewYear && m >= 1 && m <= 12) {
-                monthCounts[m]++;
-            }
-        });
-
         if (noteMonthCountPill) {
-            const countInMonth = monthCounts[noteViewMonth] || 0;
+            const monthPrefix = `${noteViewYear}-${String(noteViewMonth).padStart(2, '0')}`;
+            const countInMonth = noteList.filter(n => n.noteDate && n.noteDate.startsWith(monthPrefix)).length;
             noteMonthCountPill.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${countInMonth} ngày có ghi chú trong Tháng ${noteViewMonth}/${noteViewYear}`;
         }
-
-        let html = '';
-        for (let m = 1; m <= 12; m++) {
-            const cnt = monthCounts[m];
-            const isActive = m === noteViewMonth;
-            html += `
-                <button type="button" class="note-month-pill ${isActive ? 'active' : ''} ${cnt > 0 ? 'has-notes' : ''}" data-month="${m}">
-                    <span class="month-short">Thg ${m}</span>
-                    <span class="month-count">${cnt} ngày</span>
-                </button>
-            `;
-        }
-        noteMonthsStrip.innerHTML = html;
     }
 
     function renderNoteCalendar() {
@@ -10237,7 +10213,7 @@ async function startApp() {
         if (reloadEditor || !noteIsDirty) {
             loadNoteIntoEditor(noteSelectedDate);
         }
-        renderNoteMonthStrip();
+        renderNoteMonthSummary();
         renderNoteCalendar();
         renderMonthlyNotesList();
     }
@@ -10245,7 +10221,7 @@ async function startApp() {
     function selectWorkNoteDate(isoDate, scrollEditor = false) {
         if (!isoDate) return;
         loadNoteIntoEditor(isoDate);
-        renderNoteMonthStrip();
+        renderNoteMonthSummary();
         renderNoteCalendar();
         renderMonthlyNotesList();
         if (scrollEditor && noteContentInput) {
@@ -10260,7 +10236,6 @@ async function startApp() {
 
     async function saveCurrentWorkNote() {
         const content = noteContentInput ? noteContentInput.value.trim() : '';
-        const title = noteTitleInput ? noteTitleInput.value.trim() : '';
         if (!content) {
             showToast('Thiếu nội dung', 'Vui lòng nhập nội dung công việc đã làm trước khi lưu!', 'warning');
             if (noteContentInput) noteContentInput.focus();
@@ -10280,7 +10255,7 @@ async function startApp() {
         const noteObj = {
             id: isUpdate ? noteList[existingIndex].id : `local-note-${Date.now()}`,
             noteDate: noteSelectedDate,
-            title,
+            title: isUpdate ? (noteList[existingIndex].title || '') : '',
             content,
             createdAt: isUpdate ? (noteList[existingIndex].createdAt || nowISO) : nowISO,
             updatedAt: nowISO
@@ -10320,7 +10295,7 @@ async function startApp() {
             }
         }
 
-        showToast('Thành công', `Đã lưu ghi chú công việc ngày ${formatVietnameseFullDate(noteSelectedDate)}!`, 'success');
+        showToast('Thành công', `${isUpdate ? 'Đã cập nhật' : 'Đã lưu'} ghi chú công việc ngày ${formatVietnameseFullDate(noteSelectedDate)}!`, 'success');
     }
 
     async function deleteWorkNoteByDate(isoDate) {
@@ -10346,7 +10321,7 @@ async function startApp() {
             noteIsDirty = false;
             loadNoteIntoEditor(isoDate);
         }
-        renderNoteMonthStrip();
+        renderNoteMonthSummary();
         renderNoteCalendar();
         renderMonthlyNotesList();
         showToast('Đã xóa', `Đã xóa ghi chú ngày ${formatVietnameseFullDate(isoDate)}.`, 'info');
@@ -10357,19 +10332,6 @@ async function startApp() {
         formWorkNote.addEventListener('submit', (e) => {
             e.preventDefault();
             saveCurrentWorkNote();
-        });
-    }
-
-    if (noteTitleInput) {
-        noteTitleInput.addEventListener('input', () => {
-            noteIsDirty = true;
-            setNoteStatusPill('dirty');
-        });
-        noteTitleInput.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-                e.preventDefault();
-                saveCurrentWorkNote();
-            }
         });
     }
 
@@ -10390,30 +10352,6 @@ async function startApp() {
         btnDeleteNote.addEventListener('click', () => deleteWorkNoteByDate(noteSelectedDate));
     }
 
-    // Quick insert buttons
-    document.querySelectorAll('#tab-note .note-chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (!noteContentInput) return;
-            const token = btn.getAttribute('data-insert');
-            let textToInsert = token;
-            if (token === 'time') {
-                const now = new Date();
-                textToInsert = `- ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}: `;
-            }
-            const start = noteContentInput.selectionStart ?? noteContentInput.value.length;
-            const end = noteContentInput.selectionEnd ?? noteContentInput.value.length;
-            const before = noteContentInput.value.slice(0, start);
-            const after = noteContentInput.value.slice(end);
-            const prefix = (before.length > 0 && !before.endsWith('\n')) ? '\n' : '';
-            noteContentInput.value = before + prefix + textToInsert + after;
-            const caret = before.length + prefix.length + textToInsert.length;
-            noteContentInput.focus();
-            noteContentInput.setSelectionRange(caret, caret);
-            noteIsDirty = true;
-            setNoteStatusPill('dirty');
-        });
-    });
-
     // Year, Month, Day navigation
     const btnNotePrevYear = document.getElementById('btn-note-prev-year');
     const btnNoteNextYear = document.getElementById('btn-note-next-year');
@@ -10426,7 +10364,7 @@ async function startApp() {
     if (btnNotePrevYear) {
         btnNotePrevYear.addEventListener('click', () => {
             noteViewYear--;
-            renderNoteMonthStrip();
+            renderNoteMonthSummary();
             renderNoteCalendar();
             renderMonthlyNotesList();
         });
@@ -10434,7 +10372,7 @@ async function startApp() {
     if (btnNoteNextYear) {
         btnNoteNextYear.addEventListener('click', () => {
             noteViewYear++;
-            renderNoteMonthStrip();
+            renderNoteMonthSummary();
             renderNoteCalendar();
             renderMonthlyNotesList();
         });
@@ -10443,7 +10381,7 @@ async function startApp() {
         btnNotePrevMonth.addEventListener('click', () => {
             noteViewMonth--;
             if (noteViewMonth < 1) { noteViewMonth = 12; noteViewYear--; }
-            renderNoteMonthStrip();
+            renderNoteMonthSummary();
             renderNoteCalendar();
             renderMonthlyNotesList();
         });
@@ -10452,7 +10390,7 @@ async function startApp() {
         btnNoteNextMonth.addEventListener('click', () => {
             noteViewMonth++;
             if (noteViewMonth > 12) { noteViewMonth = 1; noteViewYear++; }
-            renderNoteMonthStrip();
+            renderNoteMonthSummary();
             renderNoteCalendar();
             renderMonthlyNotesList();
         });
@@ -10479,19 +10417,6 @@ async function startApp() {
             if (noteDatePicker.value) selectWorkNoteDate(noteDatePicker.value);
         });
     }
-    if (noteMonthsStrip) {
-        noteMonthsStrip.addEventListener('click', (e) => {
-            const pill = e.target.closest('.note-month-pill');
-            if (!pill) return;
-            const m = parseInt(pill.getAttribute('data-month'), 10);
-            if (m >= 1 && m <= 12) {
-                noteViewMonth = m;
-                renderNoteMonthStrip();
-                renderNoteCalendar();
-                renderMonthlyNotesList();
-            }
-        });
-    }
     if (noteCalendarDays) {
         noteCalendarDays.addEventListener('click', (e) => {
             const cell = e.target.closest('.note-day-cell[data-date]');
@@ -10508,14 +10433,19 @@ async function startApp() {
     }
     if (noteMonthlyListEl) {
         noteMonthlyListEl.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('.btn-delete-note-card');
+            if (delBtn) {
+                deleteWorkNoteByDate(delBtn.getAttribute('data-date'));
+                return;
+            }
             const editBtn = e.target.closest('.btn-edit-note-card');
             if (editBtn) {
                 selectWorkNoteDate(editBtn.getAttribute('data-date'), true);
                 return;
             }
-            const delBtn = e.target.closest('.btn-delete-note-card');
-            if (delBtn) {
-                deleteWorkNoteByDate(delBtn.getAttribute('data-date'));
+            const card = e.target.closest('.note-item-card[data-note-date]');
+            if (card) {
+                selectWorkNoteDate(card.getAttribute('data-note-date'), true);
             }
         });
     }

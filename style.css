@@ -8327,7 +8327,7 @@ body.light-theme textarea.shift-enter-input:focus {
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 14px;
+    margin-bottom: 0;
 }
 
 .note-year-controls {
@@ -8533,20 +8533,37 @@ body.light-theme textarea.shift-enter-input:focus {
 
 .note-day-cell.is-today {
     border-color: #38bdf8;
-    background: rgba(56, 189, 248, 0.14);
+    background: rgba(56, 189, 248, 0.16);
 }
 
 .note-day-cell.has-note {
-    background: rgba(165, 206, 58, 0.12);
-    border-color: rgba(165, 206, 58, 0.35);
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.36), rgba(234, 88, 12, 0.28));
+    border-color: #f59e0b;
+    color: #fef3c7;
+    box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.55);
+}
+
+.note-day-cell.has-note .day-num {
+    color: #fde68a;
+    font-weight: 800;
 }
 
 .note-day-cell.has-note .day-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #a5ce3a;
-    box-shadow: 0 0 8px rgba(165, 206, 58, 0.85);
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+}
+
+.note-day-cell.has-note.is-today {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px #38bdf8, 0 4px 14px -2px rgba(245, 158, 11, 0.6);
+}
+
+.note-day-cell.has-note:hover {
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.5), rgba(234, 88, 12, 0.4));
+    border-color: #fbbf24;
 }
 
 .note-day-cell.is-selected {
@@ -8593,7 +8610,7 @@ body.light-theme textarea.shift-enter-input:focus {
 
 .note-calendar-legend .dot-today { background: #38bdf8; }
 .note-calendar-legend .dot-selected { background: #a5ce3a; }
-.note-calendar-legend .dot-has-note { background: rgba(165, 206, 58, 0.55); border: 1px solid #a5ce3a; }
+.note-calendar-legend .dot-has-note { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.85); }
 
 /* Right: Editor Card */
 .note-editor-header {
@@ -8672,51 +8689,19 @@ body.light-theme textarea.shift-enter-input:focus {
     flex: 1;
 }
 
-.note-title-group,
 .note-content-group {
     margin-bottom: 0 !important;
-}
-
-.note-quick-toolbar {
+    flex: 1;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.note-toolbar-label {
-    font-size: 12px;
-    color: var(--text-secondary);
-    font-weight: 600;
-}
-
-.note-chip-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-primary);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.16s ease;
-    font-family: inherit;
-}
-
-.note-chip-btn:hover {
-    background: rgba(165, 206, 58, 0.18);
-    border-color: rgba(165, 206, 58, 0.55);
-    color: #d9f99d;
+    flex-direction: column;
 }
 
 #note-content {
     width: 100%;
-    min-height: 205px;
+    min-height: 260px;
+    flex: 1;
     resize: vertical;
-    line-height: 1.6;
+    line-height: 1.65;
     font-size: 14px;
     padding: 12px 14px;
     border-radius: 12px;
@@ -8812,6 +8797,7 @@ body.light-theme textarea.shift-enter-input:focus {
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.028);
     transition: all 0.2s ease;
+    cursor: pointer;
 }
 
 .note-item-card:hover {
@@ -8965,8 +8951,25 @@ body.light-theme .note-day-cell.is-today {
 }
 
 body.light-theme .note-day-cell.has-note {
-    background: rgba(132, 182, 35, 0.14);
-    border-color: rgba(132, 182, 35, 0.45);
+    background: linear-gradient(145deg, #fef3c7, #fde68a);
+    border-color: #f59e0b;
+    color: #92400e;
+    box-shadow: 0 3px 10px -3px rgba(245, 158, 11, 0.45);
+}
+
+body.light-theme .note-day-cell.has-note .day-num {
+    color: #92400e;
+    font-weight: 800;
+}
+
+body.light-theme .note-day-cell.has-note .day-dot {
+    background: #d97706;
+    box-shadow: none;
+}
+
+body.light-theme .note-day-cell.has-note.is-today {
+    border-color: #d97706;
+    box-shadow: 0 0 0 2px #0284c7;
 }
 
 body.light-theme .note-calendar-legend,

@@ -1811,9 +1811,6 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="note-months-strip" id="note-months-strip">
-                            <!-- Rendered dynamically by JS: Tháng 1 .. Tháng 12 -->
-                        </div>
                     </div>
 
                     <!-- Main 2-Column Workspace: Calendar + Daily Note Editor -->
@@ -1873,27 +1870,9 @@
                             </div>
 
                             <form id="form-work-note" class="note-editor-form">
-                                <div class="form-group note-title-group">
-                                    <label for="note-title">Tiêu đề ngắn <span class="text-muted">(tùy chọn)</span></label>
-                                    <input type="text" id="note-title" placeholder="VD: Cài đặt máy mới, xử lý mạng tầng 3, kiểm kê kho...">
-                                </div>
-
-                                <div class="note-quick-toolbar">
-                                    <span class="note-toolbar-label">Chèn nhanh:</span>
-                                    <button type="button" class="note-chip-btn" data-insert="- ">
-                                        <i class="fa-solid fa-list-ul"></i> Gạch đầu dòng
-                                    </button>
-                                    <button type="button" class="note-chip-btn" data-insert="✓ ">
-                                        <i class="fa-solid fa-check"></i> Hoàn thành
-                                    </button>
-                                    <button type="button" class="note-chip-btn" data-insert="time">
-                                        <i class="fa-regular fa-clock"></i> Giờ hiện tại
-                                    </button>
-                                </div>
-
                                 <div class="form-group note-content-group">
                                     <label for="note-content">Nội dung công việc đã làm (*)</label>
-                                    <textarea id="note-content" rows="9" placeholder="- 08:30: Cài đặt laptop cho nhân sự mới...&#10;- 10:15: Kiểm tra camera khu vực kho...&#10;- 14:00: Bàn giao thiết bị phòng Kế toán..."></textarea>
+                                    <textarea id="note-content" rows="12" placeholder="- 08:30: Cài đặt laptop cho nhân sự mới...&#10;- 10:15: Kiểm tra camera khu vực kho...&#10;- 14:00: Bàn giao thiết bị phòng Kế toán..."></textarea>
                                 </div>
 
                                 <div class="note-editor-footer">
