@@ -8443,7 +8443,7 @@ body.light-theme textarea.shift-enter-input:focus {
     display: grid;
     grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
     gap: 18px;
-    margin-bottom: 18px;
+    margin-bottom: 0;
     align-items: stretch;
 }
 
@@ -8698,7 +8698,7 @@ body.light-theme textarea.shift-enter-input:focus {
 
 #note-content {
     width: 100%;
-    min-height: 260px;
+    min-height: 360px;
     flex: 1;
     resize: vertical;
     line-height: 1.65;
