@@ -8444,6 +8444,7 @@ body.light-theme textarea.shift-enter-input:focus {
     grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
     gap: 18px;
     margin-bottom: 0;
+    min-height: calc(100vh - 122px);
     align-items: stretch;
 }
 
@@ -8486,7 +8487,8 @@ body.light-theme textarea.shift-enter-input:focus {
 .note-calendar-days {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    grid-auto-rows: 1fr;
+    gap: 8px;
     flex: 1;
 }
 
@@ -9036,11 +9038,12 @@ body.light-theme .note-empty-state {
 }
 
 @media (max-width: 1100px) {
-    .note-months-strip {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
     .note-workspace-grid {
         grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    .note-calendar-days {
+        grid-auto-rows: auto;
     }
 }
 

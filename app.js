@@ -396,15 +396,17 @@ async function startApp() {
     }
 ];
 
-    let khoList = JSON.parse(JSON.stringify(initialKhoSeed));
+    // Dữ liệu kho lấy từ Supabase hoặc fallback đã lưu.
+    // Không tự khôi phục initialKhoSeed sau khi người dùng đã xóa dữ liệu.
+    let khoList = [];
 
     // Fallback helper functions for local storage
     function loadFromLocalStorageFallback(key, list, renderFn) {
         try {
             const data = localStorage.getItem('fallback_' + key);
-            if (data) {
+            if (data !== null) {
                 const parsed = JSON.parse(data);
-                if (Array.isArray(parsed) && parsed.length > 0) {
+                if (Array.isArray(parsed)) {
                     list.length = 0;
                     const items = parsed.map(item => {
                         if (key === 'thiet_bi' && typeof mappers !== 'undefined' && mappers.thietBi) {
@@ -413,34 +415,19 @@ async function startApp() {
                         return item;
                     });
                     list.push(...items);
-                } else if (key === 'kho_thiet_bi' && initialKhoSeed.length > 0) {
-                    list.length = 0;
-                    list.push(...JSON.parse(JSON.stringify(initialKhoSeed)));
-                    localStorage.setItem('fallback_kho_thiet_bi', JSON.stringify(list));
                 }
-            } else if (key === 'kho_thiet_bi' && initialKhoSeed.length > 0) {
-                list.length = 0;
-                list.push(...JSON.parse(JSON.stringify(initialKhoSeed)));
-                localStorage.setItem('fallback_kho_thiet_bi', JSON.stringify(list));
             }
             if (renderFn) renderFn();
         } catch (e) {
             console.error("Error loading local storage fallback for " + key, e);
-            if (key === 'kho_thiet_bi' && initialKhoSeed.length > 0) {
-                list.length = 0;
-                list.push(...JSON.parse(JSON.stringify(initialKhoSeed)));
-                if (renderFn) renderFn();
-            }
         }
     }
 
     function saveToLocalStorageFallback(key, list) {
         try {
-            if (key === 'kho_thiet_bi' && (!Array.isArray(list) || list.length === 0) && initialKhoSeed.length > 0) {
-                // Bảo vệ chống ghi đè danh sách rỗng làm mất dữ liệu kho
-                return;
-            }
-            localStorage.setItem('fallback_' + key, JSON.stringify(list));
+            // An empty list is valid: it means the user deleted all records.
+            // Never block this write, otherwise stale records can be restored later.
+            localStorage.setItem('fallback_' + key, JSON.stringify(Array.isArray(list) ? list : []));
         } catch (e) {
             console.error("Error saving local storage fallback for " + key, e);
         }
@@ -9921,8 +9908,6 @@ async function startApp() {
     // =========================================================================
     // PHÂN HỆ: NOTE GHI CHÚ CÔNG VIỆC THEO NGÀY / HIỂN THỊ THEO THÁNG
     // =========================================================================
-    const noteYearLabel = document.getElementById('note-current-year-label');
-    const noteMonthCountPill = document.getElementById('note-month-count-pill');
     const noteCalendarTitle = document.getElementById('note-calendar-title');
     const noteCalendarDays = document.getElementById('note-calendar-days');
     const noteEditorDateTitle = document.getElementById('note-editor-date-title');
@@ -10052,16 +10037,6 @@ async function startApp() {
         }
     }
 
-    function renderNoteMonthSummary() {
-        if (noteYearLabel) noteYearLabel.textContent = String(noteViewYear);
-
-        if (noteMonthCountPill) {
-            const monthPrefix = `${noteViewYear}-${String(noteViewMonth).padStart(2, '0')}`;
-            const countInMonth = noteList.filter(n => n.noteDate && n.noteDate.startsWith(monthPrefix)).length;
-            noteMonthCountPill.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${countInMonth} ngày có ghi chú trong Tháng ${noteViewMonth}/${noteViewYear}`;
-        }
-    }
-
     function renderNoteCalendar() {
         if (!noteCalendarDays) return;
         if (noteCalendarTitle) noteCalendarTitle.textContent = `Tháng ${noteViewMonth} / ${noteViewYear}`;
@@ -10108,14 +10083,12 @@ async function startApp() {
         if (reloadEditor || !noteIsDirty) {
             loadNoteIntoEditor(noteSelectedDate);
         }
-        renderNoteMonthSummary();
         renderNoteCalendar();
     }
 
     function selectWorkNoteDate(isoDate, focusEditor = false) {
         if (!isoDate) return;
         loadNoteIntoEditor(isoDate);
-        renderNoteMonthSummary();
         renderNoteCalendar();
         if (focusEditor && noteContentInput) {
             noteContentInput.focus();
@@ -10213,7 +10186,6 @@ async function startApp() {
             noteIsDirty = false;
             loadNoteIntoEditor(isoDate);
         }
-        renderNoteMonthSummary();
         renderNoteCalendar();
         showToast('Đã xóa', `Đã xóa ghi chú ngày ${formatVietnameseFullDate(isoDate)}.`, 'info');
     }
@@ -10243,34 +10215,17 @@ async function startApp() {
         btnDeleteNote.addEventListener('click', () => deleteWorkNoteByDate(noteSelectedDate));
     }
 
-    // Year, Month, Day navigation
-    const btnNotePrevYear = document.getElementById('btn-note-prev-year');
-    const btnNoteNextYear = document.getElementById('btn-note-next-year');
+    // Month, Day navigation
     const btnNotePrevMonth = document.getElementById('btn-note-prev-month');
     const btnNoteNextMonth = document.getElementById('btn-note-next-month');
     const btnNotePrevDay = document.getElementById('btn-note-prev-day');
     const btnNoteNextDay = document.getElementById('btn-note-next-day');
     const btnNoteToday = document.getElementById('btn-note-today');
 
-    if (btnNotePrevYear) {
-        btnNotePrevYear.addEventListener('click', () => {
-            noteViewYear--;
-            renderNoteMonthSummary();
-            renderNoteCalendar();
-        });
-    }
-    if (btnNoteNextYear) {
-        btnNoteNextYear.addEventListener('click', () => {
-            noteViewYear++;
-            renderNoteMonthSummary();
-            renderNoteCalendar();
-        });
-    }
     if (btnNotePrevMonth) {
         btnNotePrevMonth.addEventListener('click', () => {
             noteViewMonth--;
             if (noteViewMonth < 1) { noteViewMonth = 12; noteViewYear--; }
-            renderNoteMonthSummary();
             renderNoteCalendar();
         });
     }
@@ -10278,7 +10233,6 @@ async function startApp() {
         btnNoteNextMonth.addEventListener('click', () => {
             noteViewMonth++;
             if (noteViewMonth > 12) { noteViewMonth = 1; noteViewYear++; }
-            renderNoteMonthSummary();
             renderNoteCalendar();
         });
     }
@@ -11018,12 +10972,9 @@ async function startApp() {
                     khoList = data.map(mappers.khoThietBi.fromDB);
                     saveToLocalStorageFallback('kho_thiet_bi', khoList);
                 } else {
-                    // Nếu Supabase trả về rỗng (do chưa cấp quyền RLS hoặc chưa sync), dùng local fallback và initial seed an toàn
+                    // Supabase trả về rỗng là trạng thái hợp lệ (người dùng đã xóa hết).
+                    // Chỉ dùng fallback nếu Supabase không đọc được, không khôi phục seed.
                     loadFromLocalStorageFallback('kho_thiet_bi', khoList, renderKho);
-                    if (khoList.length === 0 && initialKhoSeed.length > 0) {
-                        khoList = JSON.parse(JSON.stringify(initialKhoSeed));
-                        saveToLocalStorageFallback('kho_thiet_bi', khoList);
-                    }
                 }
                 renderKho();
             }).catch(err => {
@@ -11031,11 +10982,6 @@ async function startApp() {
                 lastErrorMsg = err.message || (typeof err === 'object' ? JSON.stringify(err) : err);
                 console.warn("Fetch kho_thiet_bi failed, loading fallback:", err);
                 loadFromLocalStorageFallback('kho_thiet_bi', khoList, renderKho);
-                if (khoList.length === 0 && initialKhoSeed.length > 0) {
-                    khoList = JSON.parse(JSON.stringify(initialKhoSeed));
-                    saveToLocalStorageFallback('kho_thiet_bi', khoList);
-                    renderKho();
-                }
             })
         ];
 

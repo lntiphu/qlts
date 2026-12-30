@@ -1790,29 +1790,6 @@
 
                 <!-- 8. TAB NOTE (GHI CHÚ CÔNG VIỆC THEO NGÀY / THÁNG) -->
                 <section id="tab-note" class="tab-content">
-                    <!-- Top Month & Year Strip Bar -->
-                    <div class="card note-month-bar-card">
-                        <div class="note-year-nav">
-                            <div class="note-year-controls">
-                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-prev-year" title="Năm trước">
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                </button>
-                                <span id="note-current-year-label" class="note-year-label">2026</span>
-                                <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-next-year" title="Năm sau">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </button>
-                            </div>
-                            <div class="note-bar-summary">
-                                <span class="note-summary-pill" id="note-month-count-pill">
-                                    <i class="fa-solid fa-calendar-check"></i> 0 ngày có ghi chú trong tháng
-                                </span>
-                                <button type="button" class="btn btn-secondary btn-sm" id="btn-note-today">
-                                    <i class="fa-solid fa-crosshairs"></i> Hôm nay
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Main 2-Column Workspace: Calendar + Daily Note Editor -->
                     <div class="note-workspace-grid">
                         <!-- Left: Monthly Calendar -->
@@ -1858,6 +1835,9 @@
                                     <h3 class="note-editor-date-title" id="note-editor-date-title">Thứ Ba, 29/12/2026</h3>
                                 </div>
                                 <div class="note-editor-date-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-note-today" title="Về ngày hôm nay">
+                                        <i class="fa-solid fa-crosshairs"></i> Hôm nay
+                                    </button>
                                     <button type="button" class="btn btn-secondary btn-sm note-icon-btn" id="btn-note-prev-day" title="Ngày trước">
                                         <i class="fa-solid fa-angle-left"></i>
                                     </button>
