@@ -779,18 +779,22 @@ async function startApp() {
                         try { specs = JSON.parse(match[1]); } catch (e) {}
                     }
                 }
+                const resolvedName = db.name || specs.devType || specs.name || '';
+                const resolvedStatus = db.status || specs.status || specs.devStatus || 'Sẵn sàng cấp phát';
                 return {
                     id: db.id,
                     code: db.code || db.asset_code || specs.code || '',
                     assetCode: db.asset_code || db.assetCode || specs.maTaiSan || specs.assetCode || db.code || '',
                     maTaiSan: db.asset_code || db.assetCode || specs.maTaiSan || specs.assetCode || '',
                     assetCompany: db.asset_company || db.assetCompany || specs.assetCompany || 'ERG',
-                    name: db.name || specs.name || '',
+                    name: resolvedName,
+                    devType: db.dev_type || db.devType || specs.devType || resolvedName,
                     quantity: db.quantity !== undefined && db.quantity !== null ? parseInt(db.quantity) : (specs.quantity || 1),
                     reason: db.reason || specs.reason || '',
                     dateStored: db.date_stored ? formatDateDMY(db.date_stored) : (specs.dateStored || ''),
                     notes: db.notes || '',
-                    status: db.status || specs.status || 'Sẵn sàng cấp phát',
+                    status: resolvedStatus,
+                    devStatus: db.dev_status || db.devStatus || specs.devStatus || resolvedStatus,
                     location: db.location || specs.location || '',
                     storedBy: db.stored_by || db.storedBy || specs.storedBy || '',
                     assetGroup: db.asset_group || db.assetGroup || specs.assetGroup || 'CCDC',
@@ -801,12 +805,25 @@ async function startApp() {
                     devRam: db.dev_ram || db.devRam || specs.devRam || '',
                     devRamSlots: db.dev_ram_slots || db.devRamSlots || specs.devRamSlots || '',
                     devSsd: db.dev_ssd || db.devSsd || specs.devSsd || '',
+                    devSsd2: db.dev_ssd_2 || db.devSsd2 || specs.devSsd2 || '',
                     devHdd: db.dev_hdd || db.devHdd || specs.devHdd || '',
+                    devHdd2: db.dev_hdd_2 || db.devHdd2 || specs.devHdd2 || '',
                     devVga: db.dev_vga || db.devVga || specs.devVga || '',
                     devMain: db.dev_main || db.devMain || specs.devMain || '',
                     devMonitor: db.dev_monitor || db.devMonitor || specs.devMonitor || '',
+                    devMonitor2: db.dev_monitor_2 || db.devMonitor2 || specs.devMonitor2 || '',
                     devMonitorSn: db.dev_monitor_sn || db.devMonitorSn || specs.devMonitorSn || '',
+                    devMonitorSn2: db.dev_monitor_sn_2 || db.devMonitorSn2 || specs.devMonitorSn2 || '',
+                    devKeyboard: db.dev_keyboard || db.devKeyboard || specs.devKeyboard || '',
+                    devMouse: db.dev_mouse || db.devMouse || specs.devMouse || '',
                     devCables: db.dev_cables || db.devCables || specs.devCables || '',
+                    devUps: db.dev_ups || db.devUps || specs.devUps || '',
+                    devCharger: db.dev_charger || db.devCharger || specs.devCharger || '',
+                    devExtraDevices: db.dev_extra_devices || db.devExtraDevices || specs.devExtraDevices || '',
+                    keyWin: db.key_win || db.keyWin || specs.keyWin || '',
+                    keyOffice: db.key_office || db.keyOffice || specs.keyOffice || '',
+                    keyPdf: db.key_pdf || db.keyPdf || specs.keyPdf || '',
+                    devApps: db.dev_apps || db.devApps || specs.devApps || '',
                     warrantyEndDate: db.warranty_end_date || db.warrantyEndDate || specs.warrantyEndDate || ''
                 };
             },
@@ -821,19 +838,34 @@ async function startApp() {
                         currentAssetGroup: js.currentAssetGroup || js.assetGroup || 'CCDC',
                         assetType: js.assetType || 'LT',
                         name: js.name || '',
+                        devType: js.devType || js.name || '',
                         devSn: js.devSn || '',
                         status: js.status || 'Sẵn sàng cấp phát',
+                        devStatus: js.devStatus || js.status || '',
                         quantity: parseInt(js.quantity) || 1,
                         devCpu: js.devCpu || '',
                         devRam: js.devRam || '',
                         devRamSlots: js.devRamSlots || '',
                         devSsd: js.devSsd || '',
+                        devSsd2: js.devSsd2 || '',
                         devHdd: js.devHdd || '',
+                        devHdd2: js.devHdd2 || '',
                         devVga: js.devVga || '',
                         devMain: js.devMain || '',
                         devMonitor: js.devMonitor || '',
+                        devMonitor2: js.devMonitor2 || '',
                         devMonitorSn: js.devMonitorSn || '',
+                        devMonitorSn2: js.devMonitorSn2 || '',
+                        devKeyboard: js.devKeyboard || '',
+                        devMouse: js.devMouse || '',
                         devCables: js.devCables || '',
+                        devUps: js.devUps || '',
+                        devCharger: js.devCharger || '',
+                        devExtraDevices: js.devExtraDevices || '',
+                        keyWin: js.keyWin || '',
+                        keyOffice: js.keyOffice || '',
+                        keyPdf: js.keyPdf || '',
+                        devApps: js.devApps || '',
                         warrantyEndDate: js.warrantyEndDate || '',
                         reason: js.reason || '',
                         location: js.location || '',
@@ -2720,22 +2752,59 @@ async function startApp() {
         item.devStatus = 'Không cấp';
     }
 
+    const RESIGNED_EMPLOYEE_DEVICE_NOTE = 'Thiết bị cũ của nhân sự đã nghỉ việc.';
+
     async function returnDeviceToInventory(device, reason, options = {}) {
         const now = new Date();
         const dateStored = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-        const specsData = {};
+        const deviceCode = device.devId || device.maTaiSan || device.assetCode || `KHO-${Date.now()}`;
+        const humanSpecs = [device.devType, device.devCpu, device.devRam ? `RAM ${device.devRam}` : ''].filter(Boolean).join(' ');
+        const preservedName = (device.devType || '').trim() || humanSpecs || 'Thiết bị';
+        const rawDevStatus = (device.devStatus || '').trim();
+        const hasValidDevStatus = rawDevStatus !== '' && rawDevStatus !== 'Không cấp' && rawDevStatus !== 'Thiết bị cá nhân';
+        const preservedStatus = options.isResignedEmployee
+            ? (hasValidDevStatus ? rawDevStatus : (options.condition || 'Sẵn sàng cấp phát'))
+            : (options.condition || (hasValidDevStatus ? rawDevStatus : 'Sẵn sàng cấp phát'));
+        const warrantyEndDate = device.warrantyEndDate || device.devWarrantyEndDate || '';
+        const storedBy = (device.userName || device.currentUserName || '').trim();
+
+        const specsData = {
+            code: deviceCode,
+            name: preservedName,
+            quantity: 1,
+            status: preservedStatus,
+            reason: reason || '',
+            dateStored,
+            location: options.location || '',
+            storedBy
+        };
         [
             'devId', 'devUps', 'devCharger', 'devExtraDevices', 'devType', 'devMain', 'devCpu', 'devRam', 'devRamSlots', 'devSsd', 'devSsd2',
             'devHdd', 'devHdd2', 'devVga', 'devMonitor', 'devMonitor2', 'devMonitorSn', 'devMonitorSn2',
             'devSn', 'devKeyboard', 'devMouse', 'devCables', 'keyWin', 'keyOffice', 'keyPdf', 'devNotes',
             'devApps', 'devStatus', 'devIssueDesc', 'devIssueFix', 'assetCode', 'maTaiSan', 'assetCompany',
-            'assetGroup', 'currentAssetGroup', 'assetType', 'warrantyEndDate', 'purchasePrice', 'purchaseDate',
+            'assetGroup', 'currentAssetGroup', 'assetType', 'purchasePrice', 'purchaseDate',
             'depreciationYears', 'maintenanceLogs'
         ].forEach(key => { specsData[key] = device[key] || ''; });
+        specsData.warrantyEndDate = warrantyEndDate;
+        specsData.devType = preservedName;
 
-        const deviceCode = device.devId || device.maTaiSan || device.assetCode || `KHO-${Date.now()}`;
-        const humanSpecs = [device.devType, device.devCpu, device.devRam ? `RAM ${device.devRam}` : ''].filter(Boolean).join(' ');
-        const notes = `${options.notes ? `Ghi chú thu hồi: ${options.notes}\n` : ''}${device.devNotes ? `Ghi chú thiết bị: ${device.devNotes}\n` : ''}[SPECS_JSON:${JSON.stringify(specsData)}]`;
+        let visibleNotes = '';
+        if (options.isResignedEmployee) {
+            visibleNotes = RESIGNED_EMPLOYEE_DEVICE_NOTE;
+            if (options.notes && options.notes.trim() && options.notes.trim() !== RESIGNED_EMPLOYEE_DEVICE_NOTE) {
+                visibleNotes += `\n${options.notes.trim()}`;
+            }
+        } else {
+            visibleNotes = [
+                options.notes ? `Ghi chú thu hồi: ${options.notes}` : '',
+                device.devNotes ? `Ghi chú thiết bị: ${device.devNotes}` : ''
+            ].filter(Boolean).join('\n');
+        }
+        const notes = visibleNotes
+            ? `${visibleNotes}\n[SPECS_JSON:${JSON.stringify(specsData)}]`
+            : `[SPECS_JSON:${JSON.stringify(specsData)}]`;
+
         const khoItem = {
             code: deviceCode,
             assetCode: device.maTaiSan || device.assetCode || deviceCode,
@@ -2744,23 +2813,41 @@ async function startApp() {
             assetGroup: device.assetGroup || 'CCDC',
             currentAssetGroup: device.currentAssetGroup || device.assetGroup || 'CCDC',
             assetType: device.assetType || 'LT',
-            name: `${humanSpecs || 'Thiết bị'} (Thu hồi từ ${device.userName || device.currentUserName || 'nhân sự'})`,
+            name: preservedName,
+            devType: preservedName,
             quantity: 1,
-            status: options.condition || 'Sẵn sàng cấp phát',
+            status: preservedStatus,
+            devStatus: rawDevStatus,
             reason,
+            location: options.location || '',
             dateStored,
+            storedBy,
             notes,
             devSn: device.devSn || '',
             devCpu: device.devCpu || '',
             devRam: device.devRam || '',
+            devRamSlots: device.devRamSlots || '',
             devSsd: device.devSsd || '',
+            devSsd2: device.devSsd2 || '',
             devHdd: device.devHdd || '',
+            devHdd2: device.devHdd2 || '',
             devVga: device.devVga || '',
             devMain: device.devMain || '',
             devMonitor: device.devMonitor || '',
+            devMonitor2: device.devMonitor2 || '',
             devMonitorSn: device.devMonitorSn || '',
+            devMonitorSn2: device.devMonitorSn2 || '',
+            devKeyboard: device.devKeyboard || '',
+            devMouse: device.devMouse || '',
             devCables: device.devCables || '',
-            warrantyEndDate: device.warrantyEndDate || ''
+            devUps: device.devUps || '',
+            devCharger: device.devCharger || '',
+            devExtraDevices: device.devExtraDevices || '',
+            keyWin: device.keyWin || '',
+            keyOffice: device.keyOffice || '',
+            keyPdf: device.keyPdf || '',
+            devApps: device.devApps || '',
+            warrantyEndDate
         };
 
         try {
@@ -2795,7 +2882,9 @@ async function startApp() {
         const hasRealHardware = (d) => d && [
             d.devId, d.devType, d.devMain, d.devCpu,
             d.devRam, d.devSsd, d.devSsd2, d.devHdd,
-            d.devHdd2, d.devVga, d.devMonitor, d.devSn
+            d.devHdd2, d.devVga, d.devMonitor, d.devMonitor2,
+            d.devMonitorSn, d.devMonitorSn2, d.devSn,
+            d.devKeyboard, d.devMouse, d.devUps, d.devCharger, d.devExtraDevices
         ].some(value => String(value || '').trim() !== '');
 
         const assignedDevices = getAssignedDevices(device).filter(hasRealHardware);
@@ -3771,7 +3860,7 @@ async function startApp() {
         if (allocSelected) devAllocVal = allocSelected.value;
         const currentDeviceRecord = indexStr !== '' ? thietBiList[parseInt(indexStr)] : null;
         const hasDevice = isUserDisabled
-            ? (devAllocVal === 'yes' && hasAnyFormHardware && !!currentDeviceRecord && !currentDeviceRecord.userDisabled && currentDeviceRecord.hasDevice !== false && currentDeviceRecord.devStatus !== 'Không cấp')
+            ? (devAllocVal === 'yes' && hasAnyFormHardware && (!currentDeviceRecord || (currentDeviceRecord.hasDevice !== false && currentDeviceRecord.devStatus !== 'Không cấp')))
             : (devAllocVal === 'yes' && (
                 !currentDeviceRecord ||
                 (currentDeviceRecord.hasDevice !== false && currentDeviceRecord.devStatus !== 'Không cấp') ||
@@ -3903,7 +3992,8 @@ async function startApp() {
             if (data.hasDevice) {
                 deviceReturnedToInventory = await returnAssignedDevicesToInventory(
                     data,
-                    `Thu hồi khi vô hiệu hóa tài khoản ${data.userName} (${data.userId})`
+                    `Thu hồi thiết bị từ nhân sự đã nghỉ việc: ${data.userName} (${data.userId})`,
+                    { isResignedEmployee: true }
                 );
             }
             clearDeviceAllocationFields(data);
@@ -4118,6 +4208,7 @@ async function startApp() {
 
         updateDeptFilterThietBi();
         renderThietBi();
+        if (typeof renderDashboard === 'function') renderDashboard();
         formCapPhat.reset();
 
         if (indexStr !== '') {
@@ -5247,33 +5338,33 @@ async function startApp() {
             targetUser.assetGroup = khoItem.assetGroup || specsObj.assetGroup || 'CCDC';
             targetUser.currentAssetGroup = khoItem.currentAssetGroup || specsObj.currentAssetGroup || targetUser.assetGroup;
             targetUser.assetType = khoItem.assetType || specsObj.assetType || 'LT';
-            targetUser.devType = specsObj.devType || khoItem.name || 'PC / Laptop';
-            targetUser.devUps = specsObj.devUps || '';
-            targetUser.devCharger = specsObj.devCharger || '';
-            targetUser.devExtraDevices = specsObj.devExtraDevices || '';
+            targetUser.devType = khoItem.devType || specsObj.devType || khoItem.name || 'PC / Laptop';
+            targetUser.devUps = khoItem.devUps || specsObj.devUps || '';
+            targetUser.devCharger = khoItem.devCharger || specsObj.devCharger || '';
+            targetUser.devExtraDevices = khoItem.devExtraDevices || specsObj.devExtraDevices || '';
             targetUser.devMain = khoItem.devMain || specsObj.devMain || '';
             targetUser.devCpu = khoItem.devCpu || specsObj.devCpu || '';
             targetUser.devRam = khoItem.devRam || specsObj.devRam || '';
             targetUser.devRamSlots = khoItem.devRamSlots || specsObj.devRamSlots || '';
             targetUser.devSsd = khoItem.devSsd || specsObj.devSsd || '';
-            targetUser.devSsd2 = specsObj.devSsd2 || '';
+            targetUser.devSsd2 = khoItem.devSsd2 || specsObj.devSsd2 || '';
             targetUser.devHdd = khoItem.devHdd || specsObj.devHdd || '';
-            targetUser.devHdd2 = specsObj.devHdd2 || '';
+            targetUser.devHdd2 = khoItem.devHdd2 || specsObj.devHdd2 || '';
             targetUser.devVga = khoItem.devVga || specsObj.devVga || '';
             targetUser.devMonitor = khoItem.devMonitor || specsObj.devMonitor || '';
-            targetUser.devMonitor2 = specsObj.devMonitor2 || '';
+            targetUser.devMonitor2 = khoItem.devMonitor2 || specsObj.devMonitor2 || '';
             targetUser.devMonitorSn = khoItem.devMonitorSn || specsObj.devMonitorSn || '';
-            targetUser.devMonitorSn2 = specsObj.devMonitorSn2 || '';
+            targetUser.devMonitorSn2 = khoItem.devMonitorSn2 || specsObj.devMonitorSn2 || '';
             targetUser.warrantyEndDate = khoItem.warrantyEndDate || specsObj.warrantyEndDate || '';
             targetUser.devSn = khoItem.devSn || specsObj.devSn || khoItem.serial || specsObj.serial || '';
-            targetUser.devKeyboard = specsObj.devKeyboard || '';
-            targetUser.devMouse = specsObj.devMouse || '';
+            targetUser.devKeyboard = khoItem.devKeyboard || specsObj.devKeyboard || '';
+            targetUser.devMouse = khoItem.devMouse || specsObj.devMouse || '';
             targetUser.devCables = khoItem.devCables || specsObj.devCables || '';
-            targetUser.keyWin = specsObj.keyWin || '';
-            targetUser.keyOffice = specsObj.keyOffice || '';
-            targetUser.keyPdf = specsObj.keyPdf || '';
-            targetUser.devApps = specsObj.devApps || '';
-            targetUser.devStatus = khoItem.status || specsObj.devStatus || 'Mới';
+            targetUser.keyWin = khoItem.keyWin || specsObj.keyWin || '';
+            targetUser.keyOffice = khoItem.keyOffice || specsObj.keyOffice || '';
+            targetUser.keyPdf = khoItem.keyPdf || specsObj.keyPdf || '';
+            targetUser.devApps = khoItem.devApps || specsObj.devApps || '';
+            targetUser.devStatus = khoItem.devStatus || khoItem.status || specsObj.devStatus || 'Mới';
             targetUser.devNotes = cleanNotes ? `Xuất từ kho: ${cleanNotes}` : 'Xuất từ kho thiết bị';
             targetUser.updatedAt = formattedDate;
 
@@ -5425,35 +5516,35 @@ async function startApp() {
 
         // 2. Điền ĐẦY ĐỦ 100% CẤU HÌNH vào form
         if (devIdInput) devIdInput.value = khoItem.code || '';
-        if (document.getElementById('dev-ups')) document.getElementById('dev-ups').value = specsObj.devUps || '';
-        if (document.getElementById('dev-charger')) document.getElementById('dev-charger').value = specsObj.devCharger || '';
-        if (document.getElementById('dev-extra-devices')) document.getElementById('dev-extra-devices').value = specsObj.devExtraDevices || '';
+        if (document.getElementById('dev-ups')) document.getElementById('dev-ups').value = khoItem.devUps || specsObj.devUps || '';
+        if (document.getElementById('dev-charger')) document.getElementById('dev-charger').value = khoItem.devCharger || specsObj.devCharger || '';
+        if (document.getElementById('dev-extra-devices')) document.getElementById('dev-extra-devices').value = khoItem.devExtraDevices || specsObj.devExtraDevices || '';
         const devTypeInput = document.getElementById('dev-type');
-        if (devTypeInput) devTypeInput.value = specsObj.devType || khoItem.name || 'PC / Laptop';
+        if (devTypeInput) devTypeInput.value = khoItem.devType || specsObj.devType || khoItem.name || 'PC / Laptop';
 
-        if (document.getElementById('dev-main')) document.getElementById('dev-main').value = specsObj.devMain || '';
-        if (document.getElementById('dev-cpu')) document.getElementById('dev-cpu').value = specsObj.devCpu || '';
-        if (document.getElementById('dev-ram')) document.getElementById('dev-ram').value = specsObj.devRam || '';
-        if (document.getElementById('dev-ram-slots')) document.getElementById('dev-ram-slots').value = specsObj.devRamSlots || '';
-        if (document.getElementById('dev-ssd')) document.getElementById('dev-ssd').value = (specsObj.devSsd || '').toString().replace(/GB/i, '');
-        if (document.getElementById('dev-ssd-2')) document.getElementById('dev-ssd-2').value = (specsObj.devSsd2 || '').toString().replace(/GB/i, '');
-        if (document.getElementById('dev-hdd')) document.getElementById('dev-hdd').value = specsObj.devHdd || '';
-        if (document.getElementById('dev-hdd-2')) document.getElementById('dev-hdd-2').value = specsObj.devHdd2 || '';
-        if (document.getElementById('dev-vga')) document.getElementById('dev-vga').value = specsObj.devVga || '';
-        if (document.getElementById('dev-monitor')) document.getElementById('dev-monitor').value = specsObj.devMonitor || '';
-        if (document.getElementById('dev-monitor-2')) document.getElementById('dev-monitor-2').value = specsObj.devMonitor2 || '';
-        if (document.getElementById('dev-monitor-sn')) document.getElementById('dev-monitor-sn').value = specsObj.devMonitorSn || '';
-        if (document.getElementById('dev-monitor-sn-2')) document.getElementById('dev-monitor-sn-2').value = specsObj.devMonitorSn2 || '';
-        if (document.getElementById('dev-sn')) document.getElementById('dev-sn').value = specsObj.devSn || '';
-        if (document.getElementById('dev-keyboard')) document.getElementById('dev-keyboard').value = specsObj.devKeyboard || '';
-        if (document.getElementById('dev-mouse')) document.getElementById('dev-mouse').value = specsObj.devMouse || '';
-        if (document.getElementById('dev-cables')) document.getElementById('dev-cables').value = specsObj.devCables || '';
-        if (document.getElementById('key-win')) document.getElementById('key-win').value = specsObj.keyWin || '';
-        if (document.getElementById('key-office')) document.getElementById('key-office').value = specsObj.keyOffice || '';
-        if (document.getElementById('key-pdf')) document.getElementById('key-pdf').value = specsObj.keyPdf || '';
-        if (document.getElementById('dev-apps')) document.getElementById('dev-apps').value = specsObj.devApps || '';
-        if (document.getElementById('dev-status')) document.getElementById('dev-status').value = specsObj.devStatus || 'Mới';
-        if (document.getElementById('dev-warranty-exp')) document.getElementById('dev-warranty-exp').value = specsObj.warrantyEndDate || '';
+        if (document.getElementById('dev-main')) document.getElementById('dev-main').value = khoItem.devMain || specsObj.devMain || '';
+        if (document.getElementById('dev-cpu')) document.getElementById('dev-cpu').value = khoItem.devCpu || specsObj.devCpu || '';
+        if (document.getElementById('dev-ram')) document.getElementById('dev-ram').value = khoItem.devRam || specsObj.devRam || '';
+        if (document.getElementById('dev-ram-slots')) document.getElementById('dev-ram-slots').value = khoItem.devRamSlots || specsObj.devRamSlots || '';
+        if (document.getElementById('dev-ssd')) document.getElementById('dev-ssd').value = (khoItem.devSsd || specsObj.devSsd || '').toString().replace(/GB/i, '');
+        if (document.getElementById('dev-ssd-2')) document.getElementById('dev-ssd-2').value = (khoItem.devSsd2 || specsObj.devSsd2 || '').toString().replace(/GB/i, '');
+        if (document.getElementById('dev-hdd')) document.getElementById('dev-hdd').value = khoItem.devHdd || specsObj.devHdd || '';
+        if (document.getElementById('dev-hdd-2')) document.getElementById('dev-hdd-2').value = khoItem.devHdd2 || specsObj.devHdd2 || '';
+        if (document.getElementById('dev-vga')) document.getElementById('dev-vga').value = khoItem.devVga || specsObj.devVga || '';
+        if (document.getElementById('dev-monitor')) document.getElementById('dev-monitor').value = khoItem.devMonitor || specsObj.devMonitor || '';
+        if (document.getElementById('dev-monitor-2')) document.getElementById('dev-monitor-2').value = khoItem.devMonitor2 || specsObj.devMonitor2 || '';
+        if (document.getElementById('dev-monitor-sn')) document.getElementById('dev-monitor-sn').value = khoItem.devMonitorSn || specsObj.devMonitorSn || '';
+        if (document.getElementById('dev-monitor-sn-2')) document.getElementById('dev-monitor-sn-2').value = khoItem.devMonitorSn2 || specsObj.devMonitorSn2 || '';
+        if (document.getElementById('dev-sn')) document.getElementById('dev-sn').value = khoItem.devSn || specsObj.devSn || '';
+        if (document.getElementById('dev-keyboard')) document.getElementById('dev-keyboard').value = khoItem.devKeyboard || specsObj.devKeyboard || '';
+        if (document.getElementById('dev-mouse')) document.getElementById('dev-mouse').value = khoItem.devMouse || specsObj.devMouse || '';
+        if (document.getElementById('dev-cables')) document.getElementById('dev-cables').value = khoItem.devCables || specsObj.devCables || '';
+        if (document.getElementById('key-win')) document.getElementById('key-win').value = khoItem.keyWin || specsObj.keyWin || '';
+        if (document.getElementById('key-office')) document.getElementById('key-office').value = khoItem.keyOffice || specsObj.keyOffice || '';
+        if (document.getElementById('key-pdf')) document.getElementById('key-pdf').value = khoItem.keyPdf || specsObj.keyPdf || '';
+        if (document.getElementById('dev-apps')) document.getElementById('dev-apps').value = khoItem.devApps || specsObj.devApps || '';
+        if (document.getElementById('dev-status')) document.getElementById('dev-status').value = khoItem.devStatus || specsObj.devStatus || khoItem.status || 'Mới';
+        if (document.getElementById('dev-warranty-exp')) document.getElementById('dev-warranty-exp').value = khoItem.warrantyEndDate || specsObj.warrantyEndDate || '';
         if (document.getElementById('device-purchase-price')) document.getElementById('device-purchase-price').value = specsObj.purchasePrice || '';
         if (document.getElementById('device-purchase-date')) document.getElementById('device-purchase-date').value = specsObj.purchaseDate || '';
         if (document.getElementById('device-depreciation-years')) document.getElementById('device-depreciation-years').value = specsObj.depreciationYears || '3';
@@ -6579,8 +6670,8 @@ async function startApp() {
             item.maintenanceLogs = Array.isArray(item.maintenanceLogs) ? item.maintenanceLogs : (getDeviceExtras(oldDevId).maintenanceLogs || []);
             await returnAssignedDevicesToInventory(
                 item,
-                `Thu hồi từ nhân sự ${item.userName} (${item.userId})`,
-                { condition, notes }
+                `Thu hồi thiết bị từ nhân sự đã nghỉ việc: ${item.userName} (${item.userId})`,
+                { condition, notes, isResignedEmployee: true }
             );
             clearDeviceAllocationFields(item);
         }
@@ -6609,7 +6700,7 @@ async function startApp() {
         if (modal) modal.classList.add('hidden');
 
         renderThietBi();
-        if (typeof renderKhoThietBi === 'function') renderKhoThietBi();
+        if (typeof renderKho === 'function') renderKho();
         renderDashboard();
 
         showToast(
@@ -9358,16 +9449,22 @@ async function startApp() {
 
         const filtered = sortedList.filter(item => {
             const keyword = filterText.toLowerCase();
+            const cleanNotes = (item.notes || '').replace(/\[SPECS_JSON:[\s\S]*$/g, '').replace(/\[SPECS_JSON:.*?\]/s, '').trim();
             return (
                 (item.code || '').toLowerCase().includes(keyword) ||
                 (item.assetCode || '').toLowerCase().includes(keyword) ||
                 (item.maTaiSan || '').toLowerCase().includes(keyword) ||
                 (item.name || '').toLowerCase().includes(keyword) ||
                 (item.reason || '').toLowerCase().includes(keyword) ||
+                cleanNotes.toLowerCase().includes(keyword) ||
                 (item.devSn || '').toLowerCase().includes(keyword) ||
                 (item.serial || '').toLowerCase().includes(keyword) ||
                 (item.devCpu || '').toLowerCase().includes(keyword) ||
                 (item.devRam || '').toLowerCase().includes(keyword) ||
+                (item.devSsd || '').toLowerCase().includes(keyword) ||
+                (item.devSsd2 || '').toLowerCase().includes(keyword) ||
+                (item.devMonitor || '').toLowerCase().includes(keyword) ||
+                (item.devMonitor2 || '').toLowerCase().includes(keyword) ||
                 (item.status || '').toLowerCase().includes(keyword) ||
                 (item.location || '').toLowerCase().includes(keyword)
             );
@@ -9442,37 +9539,39 @@ async function startApp() {
 
             // 3. Cấu hình tóm tắt
             const specsPills = [];
-            if (item.devCpu) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-microchip"></i> ${item.devCpu}</span>`);
-            if (item.devRam) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-memory"></i> ${item.devRam}</span>`);
-            if (item.devSsd) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-hard-drive"></i> ${item.devSsd}</span>`);
+            if (item.devCpu) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-microchip"></i> ${escapeHtml(item.devCpu)}</span>`);
+            if (item.devRam) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-memory"></i> ${escapeHtml(item.devRam)}</span>`);
+            const ssdJoined = [item.devSsd, item.devSsd2].filter(Boolean).join(' + ');
+            if (ssdJoined) specsPills.push(`<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;"><i class="fa-solid fa-hard-drive"></i> ${escapeHtml(ssdJoined)}</span>`);
 
+            const cleanNotePreview = (item.notes || '').replace(/\[SPECS_JSON:[\s\S]*$/g, '').replace(/\[SPECS_JSON:.*?\]/s, '').trim();
             let specsContent = specsPills.join(' ');
-            if (!specsContent && item.notes) {
-                const clean = item.notes.replace(/\[SPECS_JSON:[\s\S]*$/g, '').replace(/\[SPECS_JSON:.*?\]/s, '').trim();
-                if (clean) specsContent = `<span style="font-size: 11.5px; color: var(--text-secondary);">${clean}</span>`;
+            if (!specsContent && cleanNotePreview) {
+                specsContent = `<span style="font-size: 11.5px; color: var(--text-secondary);">${escapeHtml(cleanNotePreview)}</span>`;
             }
             if (!specsContent) specsContent = `<span style="font-size: 11px; color: var(--text-muted);">—</span>`;
 
             // 4. Tình trạng & Vị trí
             const statusVal = item.status || 'Sẵn sàng cấp phát';
             let statusStyle = 'background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);';
-            if (statusVal.includes('hư hỏng') || statusVal.includes('Chờ sửa')) {
+            if (statusVal.includes('hư hỏng') || statusVal.includes('Chờ sửa') || statusVal.includes('Cần sửa') || statusVal.includes('Cần vệ sinh') || statusVal === 'Trung bình') {
                 statusStyle = 'background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);';
-            } else if (statusVal.includes('thanh lý') || statusVal.includes('Hỏng')) {
+            } else if (statusVal.includes('thanh lý') || statusVal.includes('Hỏng') || statusVal === 'Xem xét thay thế') {
                 statusStyle = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);';
-            } else if (statusVal.includes('Đã qua sử dụng')) {
+            } else if (statusVal.includes('Đã qua sử dụng') || statusVal === 'Cũ') {
                 statusStyle = 'background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);';
             }
-            const locationHtml = item.location ? `<div style="font-size: 11.5px; color: #94a3b8; margin-top: 3px;"><i class="fa-solid fa-location-dot" style="color: #60a5fa; font-size: 10px;"></i> ${item.location}</div>` : '';
+            const locationHtml = item.location ? `<div style="font-size: 11.5px; color: #94a3b8; margin-top: 3px;"><i class="fa-solid fa-location-dot" style="color: #60a5fa; font-size: 10px;"></i> ${escapeHtml(item.location)}</div>` : '';
 
             tr.innerHTML = `
                 <td>${devIdBadge}</td>
-                <td><strong style="color: var(--text-primary); font-size: 13.5px;">${item.name || 'Thiết bị'}</strong>${snHtml}</td>
+                <td><strong style="color: var(--text-primary); font-size: 13.5px;">${escapeHtml(item.name || 'Thiết bị')}</strong>${snHtml}</td>
                 <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${specsContent}</div></td>
-                <td><span class="badge" style="${statusStyle} font-size: 11px; font-weight: 600;">${statusVal}</span>${locationHtml}</td>
+                <td><span class="badge" style="${statusStyle} font-size: 11px; font-weight: 600;">${escapeHtml(statusVal)}</span>${locationHtml}</td>
                 <td class="text-center"><span class="badge badge-warning" style="font-size: 13px; font-weight: 700;">${item.quantity || 1}</span></td>
                 <td>
                     <div class="cell-multiline-text" style="font-size: 13px; color: var(--text-primary); font-weight: 500; white-space: pre-wrap; word-break: break-word; line-height: 1.5;">${escapeHtml(item.reason || '—')}</div>
+                    ${cleanNotePreview ? `<div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px; white-space: pre-wrap; word-break: break-word;"><i class="fa-regular fa-note-sticky" style="margin-right: 4px;"></i>${escapeHtml(cleanNotePreview)}</div>` : ''}
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;"><i class="fa-regular fa-calendar"></i> ${formatDateDMY(item.dateStored)}</div>
                 </td>
                 <td>
@@ -9559,6 +9658,9 @@ async function startApp() {
                 : (document.getElementById('kho-ma-tai-san')?.value.trim() || generateAssetCode(companyVal, groupVal, typeVal));
 
             const userNotes = document.getElementById('kho-notes')?.value.trim() || '';
+            const existingSpecs = editingKho ? extractSpecsFromKhoNotes(editingKho.notes) : {};
+            const khoNameVal = document.getElementById('kho-name').value.trim();
+            const khoStatusVal = document.getElementById('kho-status')?.value || 'Sẵn sàng cấp phát';
 
             const data = {
                 code: document.getElementById('kho-code').value.trim(),
@@ -9568,21 +9670,36 @@ async function startApp() {
                 assetGroup: groupVal,
                 currentAssetGroup: currentGroupVal,
                 assetType: typeVal,
-                name: document.getElementById('kho-name').value.trim(),
+                name: khoNameVal,
+                devType: khoNameVal,
                 devSn: document.getElementById('kho-sn')?.value.trim() || '',
                 serial: document.getElementById('kho-sn')?.value.trim() || '',
-                status: document.getElementById('kho-status')?.value || 'Sẵn sàng cấp phát',
+                status: khoStatusVal,
+                devStatus: khoStatusVal,
                 quantity: parseInt(document.getElementById('kho-quantity').value) || 1,
                 devCpu: document.getElementById('kho-cpu')?.value.trim() || '',
                 devRam: document.getElementById('kho-ram')?.value.trim() || '',
                 devRamSlots: document.getElementById('kho-ram-slots')?.value || '',
                 devSsd: document.getElementById('kho-ssd')?.value.trim() || '',
+                devSsd2: document.getElementById('kho-ssd-2')?.value.trim() || '',
                 devHdd: document.getElementById('kho-hdd')?.value.trim() || '',
+                devHdd2: document.getElementById('kho-hdd-2')?.value.trim() || '',
                 devVga: document.getElementById('kho-vga')?.value.trim() || '',
                 devMain: document.getElementById('kho-main')?.value.trim() || '',
                 devMonitor: document.getElementById('kho-monitor')?.value.trim() || '',
+                devMonitor2: document.getElementById('kho-monitor-2')?.value.trim() || '',
                 devMonitorSn: document.getElementById('kho-monitor-sn')?.value.trim() || '',
+                devMonitorSn2: document.getElementById('kho-monitor-sn-2')?.value.trim() || '',
+                devKeyboard: document.getElementById('kho-keyboard')?.value || '',
+                devMouse: document.getElementById('kho-mouse')?.value || '',
                 devCables: document.getElementById('kho-cables')?.value.trim() || '',
+                devUps: document.getElementById('kho-ups')?.value || '',
+                devCharger: document.getElementById('kho-charger')?.value || '',
+                devExtraDevices: document.getElementById('kho-extra-devices')?.value.trim() || '',
+                keyWin: document.getElementById('kho-key-win')?.value.trim() || '',
+                keyOffice: document.getElementById('kho-key-office')?.value.trim() || '',
+                keyPdf: document.getElementById('kho-key-pdf')?.value.trim() || '',
+                devApps: document.getElementById('kho-apps')?.value.trim() || '',
                 warrantyEndDate: warrantyVal ? formatDateDMY(warrantyVal) : '',
                 reason: document.getElementById('kho-reason').value.trim(),
                 location: document.getElementById('kho-location')?.value.trim() || '',
@@ -9593,6 +9710,7 @@ async function startApp() {
 
             // Bundle full specs into [SPECS_JSON:...] inside notes for maximum compatibility
             const specsJson = JSON.stringify({
+                ...existingSpecs,
                 code: data.code,
                 maTaiSan: data.maTaiSan,
                 assetCompany: data.assetCompany,
@@ -9600,19 +9718,34 @@ async function startApp() {
                 currentAssetGroup: data.currentAssetGroup,
                 assetType: data.assetType,
                 name: data.name,
+                devType: data.devType,
                 devSn: data.devSn,
                 status: data.status,
+                devStatus: data.devStatus,
                 quantity: data.quantity,
                 devCpu: data.devCpu,
                 devRam: data.devRam,
                 devRamSlots: data.devRamSlots,
                 devSsd: data.devSsd,
+                devSsd2: data.devSsd2,
                 devHdd: data.devHdd,
+                devHdd2: data.devHdd2,
                 devVga: data.devVga,
                 devMain: data.devMain,
                 devMonitor: data.devMonitor,
+                devMonitor2: data.devMonitor2,
                 devMonitorSn: data.devMonitorSn,
+                devMonitorSn2: data.devMonitorSn2,
+                devKeyboard: data.devKeyboard,
+                devMouse: data.devMouse,
                 devCables: data.devCables,
+                devUps: data.devUps,
+                devCharger: data.devCharger,
+                devExtraDevices: data.devExtraDevices,
+                keyWin: data.keyWin,
+                keyOffice: data.keyOffice,
+                keyPdf: data.keyPdf,
+                devApps: data.devApps,
                 warrantyEndDate: data.warrantyEndDate,
                 reason: data.reason,
                 location: data.location,
@@ -9758,20 +9891,46 @@ async function startApp() {
 
 
 
-        if (document.getElementById('kho-name')) document.getElementById('kho-name').value = item.name || specs.name || '';
+        const setSelectValueSafe = (id, val) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const v = (val || '').toString().trim();
+            if (v && el.tagName === 'SELECT' && !Array.from(el.options).some(opt => opt.value === v)) {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                el.appendChild(opt);
+            }
+            el.value = v;
+        };
+
+        if (document.getElementById('kho-name')) document.getElementById('kho-name').value = item.name || specs.devType || specs.name || '';
         if (document.getElementById('kho-sn')) document.getElementById('kho-sn').value = item.devSn || item.serial || specs.devSn || specs.serial || '';
-        if (document.getElementById('kho-status')) document.getElementById('kho-status').value = item.status || specs.status || 'Sẵn sàng cấp phát';
+        setSelectValueSafe('kho-status', item.status || specs.status || specs.devStatus || 'Sẵn sàng cấp phát');
         if (document.getElementById('kho-quantity')) document.getElementById('kho-quantity').value = item.quantity || specs.quantity || 1;
         if (document.getElementById('kho-cpu')) document.getElementById('kho-cpu').value = item.devCpu || specs.devCpu || '';
         if (document.getElementById('kho-ram')) document.getElementById('kho-ram').value = item.devRam || specs.devRam || '';
-        if (document.getElementById('kho-ram-slots')) document.getElementById('kho-ram-slots').value = item.devRamSlots || specs.devRamSlots || '';
+        setSelectValueSafe('kho-ram-slots', item.devRamSlots || specs.devRamSlots || '');
         if (document.getElementById('kho-ssd')) document.getElementById('kho-ssd').value = item.devSsd || specs.devSsd || '';
+        if (document.getElementById('kho-ssd-2')) document.getElementById('kho-ssd-2').value = item.devSsd2 || specs.devSsd2 || '';
         if (document.getElementById('kho-hdd')) document.getElementById('kho-hdd').value = item.devHdd || specs.devHdd || '';
+        if (document.getElementById('kho-hdd-2')) document.getElementById('kho-hdd-2').value = item.devHdd2 || specs.devHdd2 || '';
         if (document.getElementById('kho-vga')) document.getElementById('kho-vga').value = item.devVga || specs.devVga || '';
         if (document.getElementById('kho-main')) document.getElementById('kho-main').value = item.devMain || specs.devMain || '';
         if (document.getElementById('kho-monitor')) document.getElementById('kho-monitor').value = item.devMonitor || specs.devMonitor || '';
+        if (document.getElementById('kho-monitor-2')) document.getElementById('kho-monitor-2').value = item.devMonitor2 || specs.devMonitor2 || '';
         if (document.getElementById('kho-monitor-sn')) document.getElementById('kho-monitor-sn').value = item.devMonitorSn || specs.devMonitorSn || '';
+        if (document.getElementById('kho-monitor-sn-2')) document.getElementById('kho-monitor-sn-2').value = item.devMonitorSn2 || specs.devMonitorSn2 || '';
         if (document.getElementById('kho-cables')) document.getElementById('kho-cables').value = item.devCables || specs.devCables || '';
+        setSelectValueSafe('kho-keyboard', item.devKeyboard || specs.devKeyboard || '');
+        setSelectValueSafe('kho-mouse', item.devMouse || specs.devMouse || '');
+        setSelectValueSafe('kho-ups', item.devUps || specs.devUps || '');
+        setSelectValueSafe('kho-charger', item.devCharger || specs.devCharger || '');
+        if (document.getElementById('kho-extra-devices')) document.getElementById('kho-extra-devices').value = item.devExtraDevices || specs.devExtraDevices || '';
+        if (document.getElementById('kho-key-win')) document.getElementById('kho-key-win').value = item.keyWin || specs.keyWin || '';
+        if (document.getElementById('kho-key-office')) document.getElementById('kho-key-office').value = item.keyOffice || specs.keyOffice || '';
+        if (document.getElementById('kho-key-pdf')) document.getElementById('kho-key-pdf').value = item.keyPdf || specs.keyPdf || '';
+        if (document.getElementById('kho-apps')) document.getElementById('kho-apps').value = item.devApps || specs.devApps || '';
         if (document.getElementById('kho-warranty-exp')) document.getElementById('kho-warranty-exp').value = item.warrantyEndDate ? formatDateDMY(item.warrantyEndDate) : (specs.warrantyEndDate ? formatDateDMY(specs.warrantyEndDate) : '');
 
         if (document.getElementById('kho-reason')) document.getElementById('kho-reason').value = item.reason || specs.reason || '';
@@ -9883,16 +10042,22 @@ async function startApp() {
         btnNextKho.addEventListener('click', () => {
             const keyword = searchKho ? searchKho.value.trim().toLowerCase() : '';
             const totalItems = khoList.filter(item => {
+                const cleanNotes = (item.notes || '').replace(/\[SPECS_JSON:[\s\S]*$/g, '').replace(/\[SPECS_JSON:.*?\]/s, '').trim();
                 return (
                     (item.code || '').toLowerCase().includes(keyword) ||
                     (item.assetCode || '').toLowerCase().includes(keyword) ||
                     (item.maTaiSan || '').toLowerCase().includes(keyword) ||
                     (item.name || '').toLowerCase().includes(keyword) ||
                     (item.reason || '').toLowerCase().includes(keyword) ||
+                    cleanNotes.toLowerCase().includes(keyword) ||
                     (item.devSn || '').toLowerCase().includes(keyword) ||
                     (item.serial || '').toLowerCase().includes(keyword) ||
                     (item.devCpu || '').toLowerCase().includes(keyword) ||
                     (item.devRam || '').toLowerCase().includes(keyword) ||
+                    (item.devSsd || '').toLowerCase().includes(keyword) ||
+                    (item.devSsd2 || '').toLowerCase().includes(keyword) ||
+                    (item.devMonitor || '').toLowerCase().includes(keyword) ||
+                    (item.devMonitor2 || '').toLowerCase().includes(keyword) ||
                     (item.status || '').toLowerCase().includes(keyword) ||
                     (item.location || '').toLowerCase().includes(keyword)
                 );
